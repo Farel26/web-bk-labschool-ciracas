@@ -27,11 +27,9 @@ var FORMS = {
     'Harapan dari sesi': 'harapan', 'Sudah cerita ke': 'sudahCerita', 'Seberapa mengganggu (1-5)': 'ganggu',
     'Persetujuan asas konseling': 'setuju'
   },
-  Curhat: {
-    'Kode': 'kode', 'Jenjang kelas (opsional)': 'jenjang', 'Topik': 'topik',
-    'Isi curhat': 'isi', 'Ingin dihubungi guru BK?': 'ingin_dihubungi',
-    'Nama/kontak (jika ingin dihubungi)': 'kontak'
-  },
+  // Kotak curhat anonim ditutup sejak 7 Des 2026: kiriman form=Curhat ditolak
+  // ("Formulir tidak dikenal"). Tab Curhat tetap ada sebagai arsip; balasan
+  // untuk curhat lama masih bisa dicek lewat CEK di bawah.
   LaporanPerundungan: {
     'Kode': 'kode', 'Pelapor sebagai': 'pelapor', 'Kelas pelapor (opsional)': 'kelas',
     'Jenis perundungan': 'jenis', 'Apa yang terjadi': 'kejadian', 'Tempat': 'tempat',

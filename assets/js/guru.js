@@ -209,7 +209,7 @@
     rujukan: { balas: "Tanggapan untuk wali kelas", catatan: "Catatan internal (tidak tampil di portal wali kelas)" },
     janji: { catatan: "Catatan guru BK" }
   };
-  var inboxJenis = "curhat", inboxData = [];
+  var inboxJenis = "konseling", inboxData = [];
 
   function setBadge(baru) {
     if (!baru) return;

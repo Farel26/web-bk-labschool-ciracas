@@ -4,13 +4,13 @@ Website layanan Bimbingan dan Konseling SMP Labschool Ciracas, Jakarta Timur.
 
 **Alamat web:** https://farel26.github.io/web-bk-labschool-ciracas/
 
-Isinya: konsultasi, kotak curhat anonim, lapor perundungan, janji temu orang tua, materi BK kelas 7, tes minat karier, kalender pendidikan, info PSB, Portal Siswa, Portal Wali Kelas, dan dashboard tertutup untuk guru BK.
+Isinya: konsultasi, lapor perundungan, janji temu orang tua, materi BK kelas 7, tes minat karier, kalender pendidikan, info PSB, Portal Siswa, Portal Wali Kelas, dan dashboard tertutup untuk guru BK.
 
 ## Siapa memakai apa
 
 | Pengguna | Halaman | Yang bisa dilakukan |
 |---|---|---|
-| Siswa (tanpa akun) | Beranda, `curhat.html`, `lapor.html`, `cek.html`, `materi.html`, `tes-minat.html` | Mengajukan konseling, curhat anonim, lapor perundungan, cek balasan dengan kode, membaca materi, tes minat |
+| Siswa (tanpa akun) | Beranda, `lapor.html`, `cek.html`, `materi.html`, `tes-minat.html` | Mengajukan konseling, lapor perundungan, cek balasan dengan kode, membaca materi, tes minat |
 | Siswa (dengan akun) | `siswa.html` | Check-in perasaan, pengajuan dan jadwal konseling (termasuk sesi daring), chat dengan guru BK, formulir, target belajar, waktu fokus, hasil tes |
 | Wali kelas | `wali.html` | Merujuk siswa ke guru BK dan memantau statusnya (tanpa melihat isi konseling) |
 | Orang tua | `janji-orang-tua.html` | Meminta janji temu dengan guru BK |
@@ -23,7 +23,7 @@ Data disimpan di Google Sheet milik guru BK melalui Google Apps Script (`apps-sc
 | File | Fungsi |
 |---|---|
 | `index.html` | Beranda |
-| `curhat.html` | Kotak curhat anonim |
+| `curhat.html` | Pemberitahuan bahwa kotak curhat anonim sudah ditutup (sejak 7 Des 2026), dengan arahan ke konseling, Portal Siswa, dan lapor perundungan |
 | `janji-orang-tua.html` | Formulir janji temu orang tua/wali |
 | `lapor.html` | Lapor perundungan (boleh anonim, dapat kode) |
 | `masuk.html` | Halaman masuk gabungan: pilih peran Siswa (masuk atau aktivasi akun), Guru BK, atau Wali kelas, lalu langsung dibawa ke portalnya |
@@ -60,7 +60,7 @@ Data disimpan di Google Sheet milik guru BK melalui Google Apps Script (`apps-sc
 4. Izinkan akses yang diminta, lalu salin URL yang berakhiran `/exec`.
 5. Tempel URL itu di `assets/js/config.js` pada `SCRIPT_URL`, lalu commit.
 
-Isian formulir masuk ke tab **Konseling** (sekarang dengan kode, jadi siswa bisa cek jadwalnya), **Curhat**, **LaporanPerundungan**, **JanjiOrangTua**, dan **Survei**. Tab **Rekap** menghitung semuanya otomatis.
+Isian formulir masuk ke tab **Konseling** (sekarang dengan kode, jadi siswa bisa cek jadwalnya), **LaporanPerundungan**, **JanjiOrangTua**, dan **Survei**. Tab **Rekap** menghitung semuanya otomatis.
 
 **Setelah mengubah CSS/JS:** naikkan angka `?v=` di tautan `style.css`/`*.js` pada semua halaman agar browser tidak memakai file lama.
 
@@ -111,7 +111,9 @@ Folder backup dan arsip scan selalu dibuat di sebelah sheet. Jika sheet dipindah
 
 ## Kode cek balasan
 
-Curhat dan laporan perundungan mendapat kode (mis. `BK-7F3K9Q`). Guru BK menulis jawaban di kolom **"Balasan untuk siswa/pelapor (tampil di web)"**. Siswa membacanya di `cek.html` dengan kode itu. Kolom catatan internal tidak pernah tampil di web.
+Laporan perundungan dan pengajuan konseling mendapat kode (mis. `BK-7F3K9Q`). Guru BK menulis jawaban di kolom **"Balasan untuk siswa/pelapor (tampil di web)"**. Siswa membacanya di `cek.html` dengan kode itu. Kolom catatan internal tidak pernah tampil di web.
+
+**Kotak curhat anonim ditutup sejak 7 Desember 2026.** Formulirnya dihapus dan Apps Script menolak kiriman curhat baru. Tab **Curhat** di Sheet tetap disimpan sebagai arsip: guru BK masih bisa membalas curhat lama lewat Kotak masuk › *Curhat (arsip)*, dan siswa masih bisa membaca balasannya di `cek.html` dengan kode lamanya.
 
 ## Portal siswa, portal wali kelas, jurnal harian (November 2026)
 
