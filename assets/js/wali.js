@@ -225,12 +225,12 @@
       }).join("") + "</ul>" : '<div class="kosong"><strong>Belum ada poin pelanggaran.</strong><span>Poin tercatat saat guru BK menulis laporan kejadian dengan butir pelanggaran.</span></div>') +
       '<p class="rg-note">Poin dicatat guru BK lewat laporan kejadian, mengikuti daftar butir tata tertib sekolah. Uraian kejadian dan catatan tindak lanjut tidak ditampilkan. Bila ada catatan yang keliru, sampaikan ke guru BK.</p>' +
       '<div class="tombol-baris"><button type="button" class="btn-mini" data-ulang-kelas="1">Muat ulang</button></div></section>';
-    var PB = d.pembinaan || [], belum = PB.filter(function (x) { return x.status === "Belum dikumpulkan"; }).length;
+    var PB = d.pembinaan || [], belum = PB.filter(function (x) { return x.status === "Belum dikumpulkan" || x.status === "Perlu perbaikan"; }).length;
     var bd = $("badge-pembinaan"); bd.hidden = !belum; bd.textContent = belum;
     $("pembinaan-isi").innerHTML = '<section class="rg-card" style="margin-top: 4px"><h3>Tugas pembinaan kelas ' + esc(d.kelas) + "</h3>" +
       (PB.length ? '<ul class="daftar-ajuan">' + PB.map(function (x) { return J.kartuPembinaan(x, true); }).join("") + "</ul>"
         : '<div class="kosong"><strong>Tidak ada tugas pembinaan.</strong><span>Bila guru BK memberi tugas pembinaan ke siswa kelas Anda, tugas dan tenggatnya tampil di sini.</span></div>') +
-      '<p class="rg-note">Undangan pengingat (H-1 pukul 07.00 dan saat tenggat) dikirim otomatis ke Google Calendar email akun portal Anda. Bila tidak muncul, pakai tombol "Tambahkan ke Google Calendar". Tolong ingatkan siswa agar tugas terkumpul tepat waktu; status diperbarui guru BK setelah tugas diterima.</p>' +
+      '<p class="rg-note">Undangan pengingat (H-1 pukul 07.00 dan saat tenggat) dikirim otomatis ke Google Calendar email akun portal Anda. Bila tidak muncul, pakai tombol "Tambahkan ke Google Calendar". Tolong ingatkan siswa agar tugas terkumpul tepat waktu; siswa mengunggah tugasnya sebagai PDF di Portal Siswa, lalu guru BK mengecek dan menerimanya.</p>' +
       '<div class="tombol-baris"><button type="button" class="btn-mini" data-ulang-kelas="1">Muat ulang</button></div></section>';
   }
   ["kelas-isi", "poin-isi", "pembinaan-isi"].forEach(function (id) {

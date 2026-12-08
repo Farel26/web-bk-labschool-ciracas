@@ -356,13 +356,13 @@
         <div class="rg-head"><span class="eyebrow">Layanan</span><h2>Tugas pembinaan</h2></div>
         <form id="form-pembinaan" class="card-form" novalidate>
           <h2 class="dash-h">Beri tugas pembinaan</h2>
-          <p class="muted" style="margin: 0">Tugas tampil di Portal Siswa dan Portal Wali Kelas. Wali kelas dan siswa juga mendapat undangan Google Calendar: pengingat H-1 pukul 07.00 dan saat tenggat.</p>
+          <p class="muted" style="margin: 0">Tugas tampil di Portal Siswa dan Portal Wali Kelas. Siswa mengumpulkan tugasnya sebagai PDF lewat Portal Siswa, lalu Anda mengecek dan menerimanya di daftar bawah. Wali kelas dan siswa juga mendapat undangan Google Calendar: pengingat H-1 pukul 07.00 dan saat tenggat.</p>
           <div class="g-kelas-nama">
             <div class="field"><label for="pb-kelas">1. Kelas</label><select id="pb-kelas" required><option value="">Memuat…</option></select></div>
             <div class="field"><label for="pb-nama">2. Nama siswa</label><select id="pb-nama" required disabled><option value="">Pilih kelas dulu</option></select></div>
           </div>
           <div class="field"><label for="pb-tugas">Tugas pembinaan</label><input id="pb-tugas" type="text" maxlength="200" required placeholder="mis. Menulis refleksi 1 halaman tentang datang tepat waktu"></div>
-          <div class="field"><label for="pb-ket">Keterangan (opsional)</label><textarea id="pb-ket" rows="2" maxlength="500" placeholder="mis. Ditulis tangan, dikumpulkan ke ruang BK, ditandatangani orang tua."></textarea><span class="hint">Terlihat oleh siswa dan wali kelas, termasuk di kalender. Jangan tulis uraian pelanggaran atau hal rahasia.</span></div>
+          <div class="field"><label for="pb-ket">Keterangan (opsional)</label><textarea id="pb-ket" rows="2" maxlength="500" placeholder="mis. Ditulis tangan, ditandatangani orang tua, lalu difoto dan dijadikan PDF."></textarea><span class="hint">Terlihat oleh siswa dan wali kelas, termasuk di kalender. Jangan tulis uraian pelanggaran atau hal rahasia.</span></div>
           <div class="g2" style="gap: 16px">
             <div class="field"><label for="pb-tenggat">Tenggat pengumpulan</label><input id="pb-tenggat" type="date" required></div>
             <div class="field"><label for="pb-jam">Jam</label><input id="pb-jam" type="time" value="14:00" required></div>
@@ -377,9 +377,10 @@
         <div class="bar-aksi" style="margin-top: 24px">
           <h2 class="dash-h">Daftar tugas pembinaan</h2>
           <div class="seg" id="pb-filter" role="group" aria-label="Saring tugas">
-            <button type="button" class="seg-btn" data-f="aktif" aria-pressed="true">Belum dikumpulkan</button>
+            <button type="button" class="seg-btn" data-f="aktif" aria-pressed="true">Belum selesai</button>
+            <button type="button" class="seg-btn" data-f="dicek" aria-pressed="false">Perlu dicek</button>
             <button type="button" class="seg-btn" data-f="lewat" aria-pressed="false">Lewat tenggat</button>
-            <button type="button" class="seg-btn" data-f="selesai" aria-pressed="false">Sudah dikumpulkan</button>
+            <button type="button" class="seg-btn" data-f="selesai" aria-pressed="false">Sudah diterima</button>
             <button type="button" class="seg-btn" data-f="semua" aria-pressed="false">Semua</button>
           </div>
           <button type="button" id="pembinaan-muat" class="btn-mini">Muat ulang</button>
@@ -548,7 +549,7 @@
 <script src="assets/js/ruang-guru.js?v=20261207a"></script>
 <script src="assets/js/hasil-angket.js?v=20261117b"></script>
 <script src="assets/js/administrasi.js?v=20261117b"></script>
-<script src="assets/js/pembinaan.js?v=20261208a"></script>
+<script src="assets/js/pembinaan.js?v=20261208b"></script>
 <script src="assets/js/guru.js?v=20261207a"></script>
 </body>
 </html>

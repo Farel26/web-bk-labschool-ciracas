@@ -121,34 +121,46 @@
       DATA = d.items || []; gambarDaftar();
     }).catch(function (err) { if (err.message !== "auth") box.innerHTML = '<p class="muted">Gagal memuat. Coba lagi.</p>'; });
   }
+  var SELESAI = ["Sudah dikumpulkan", "Dibatalkan"];
   function cocok(x) {
-    if (filter === "aktif") return x.status === "Belum dikumpulkan";
+    if (filter === "aktif") return SELESAI.indexOf(x.status) < 0;
+    if (filter === "dicek") return x.status === "Menunggu dicek";
     if (filter === "lewat") return x.terlambat;
     if (filter === "selesai") return x.status === "Sudah dikumpulkan";
     return true;
   }
+  function waktu(w) { return w ? tglPanjang(w.slice(0, 10)) + (w.length > 10 ? " pukul " + w.slice(11, 16) : "") : ""; }
+  function tombol(x, st, label) { return '<button type="button" class="btn-mini" data-pb="' + esc(x.id) + '" data-st="' + st + '">' + label + "</button>"; }
   function gambarDaftar() {
-    var lewat = DATA.filter(function (x) { return x.terlambat; }).length;
-    var b = $("badge-pembinaan"); if (b) { b.hidden = !lewat; b.textContent = lewat; }
+    var perlu = DATA.filter(function (x) { return x.terlambat || x.status === "Menunggu dicek"; }).length;
+    var b = $("badge-pembinaan"); if (b) { b.hidden = !perlu; b.textContent = perlu; }
     var list = DATA.filter(cocok), box = $("pembinaan-list");
     if (!list.length) {
-      box.innerHTML = '<div class="kosong"><strong>' + (filter === "aktif" ? "Tidak ada tugas yang menunggu dikumpulkan." : filter === "lewat" ? "Tidak ada tugas yang lewat tenggat." : filter === "selesai" ? "Belum ada tugas yang dikumpulkan." : "Belum ada tugas pembinaan.") +
+      box.innerHTML = '<div class="kosong"><strong>' + ({ aktif: "Semua tugas pembinaan sudah selesai.", dicek: "Tidak ada kiriman PDF yang menunggu dicek.", lewat: "Tidak ada tugas yang lewat tenggat.", selesai: "Belum ada tugas yang diterima." }[filter] || "Belum ada tugas pembinaan.") +
         "</strong><span>Beri tugas lewat formulir di atas.</span></div>";
       return;
     }
     box.innerHTML = '<ul class="daftar-ajuan">' + list.map(function (x) {
-      var sisa = sisaHari(x.tenggat), pill;
-      if (x.status === "Sudah dikumpulkan") pill = '<span class="pill ok">Sudah dikumpulkan</span>';
-      else if (x.status === "Dibatalkan") pill = '<span class="pill">Dibatalkan</span>';
+      var sisa = sisaHari(x.tenggat), pill, st = x.status;
+      if (st === "Sudah dikumpulkan") pill = '<span class="pill ok">Sudah diterima</span>';
+      else if (st === "Dibatalkan") pill = '<span class="pill">Dibatalkan</span>';
+      else if (st === "Menunggu dicek") pill = '<span class="pill wait">Perlu dicek</span>';
+      else if (st === "Perlu perbaikan") pill = '<span class="pill warn">' + (x.terlambat ? "Perbaikan lewat tenggat" : "Menunggu perbaikan") + "</span>";
       else if (x.terlambat) pill = '<span class="pill warn">Lewat tenggat</span>';
       else pill = '<span class="pill wait">' + (sisa === 0 ? "Tenggat hari ini" : sisa === 1 ? "Tenggat besok" : sisa + " hari lagi") + "</span>";
-      var aksi = x.status === "Belum dikumpulkan"
-        ? '<button type="button" class="btn-mini" data-pb="' + esc(x.id) + '" data-st="Sudah dikumpulkan">Tandai sudah dikumpulkan</button><button type="button" class="btn-mini" data-pb="' + esc(x.id) + '" data-st="Dibatalkan">Batalkan tugas</button>'
-        : '<button type="button" class="btn-mini" data-pb="' + esc(x.id) + '" data-st="Belum dikumpulkan">Buka lagi</button>';
+      var aksi = "";
+      if (x.file) aksi += '<button type="button" class="btn-mini" data-lihat-pb="' + esc(x.id) + '">Lihat PDF</button>';
+      if (st === "Menunggu dicek") aksi += tombol(x, "Sudah dikumpulkan", "Terima") + tombol(x, "Perlu perbaikan", "Minta perbaikan");
+      if (st === "Belum dikumpulkan" || st === "Perlu perbaikan") aksi += tombol(x, "Sudah dikumpulkan", "Tandai sudah dikumpulkan (langsung)");
+      if (SELESAI.indexOf(st) < 0) aksi += tombol(x, "Dibatalkan", "Batalkan tugas");
+      else aksi += tombol(x, "Belum dikumpulkan", "Buka lagi");
       return "<li><div class=\"ajuan-kepala\"><div><h3>" + esc(x.nama) + " · " + esc(x.kelas) + "</h3><p>" + esc(x.tugas) + "</p></div>" + pill + "</div>" +
         (x.keterangan ? '<p style="margin:0;font-size:14px;color:#3B4568">' + esc(x.keterangan) + "</p>" : "") +
+        (x.unggah ? '<p style="margin:0;font-size:14px;color:#1D3FAE">PDF diunggah siswa: <strong>' + esc(x.namaFile || "tugas.pdf") + "</strong> · " + esc(waktu(x.unggah)) +
+          (x.unggahTerlambat ? ' <span style="color:#A1260D;font-weight:700">(setelah tenggat)</span>' : "") + "</p>" : "") +
+        (x.catatan ? '<p style="margin:0;font-size:14px;color:#3B4568"><strong>Catatan untuk siswa:</strong> ' + esc(x.catatan) + "</p>" : "") +
         '<p class="muted" style="margin:0;font-size:14px">Tenggat ' + esc(tglPanjang(x.tenggat)) + (x.jam ? " pukul " + esc(x.jam) : "") +
-        (x.dikumpulkan ? " · dikumpulkan " + esc(x.dikumpulkan) : "") + " · " + esc(x.id) + " · oleh " + esc(x.oleh) + "</p>" +
+        (x.dikumpulkan ? " · diterima, dikumpulkan " + esc(waktu(x.dikumpulkan)) : "") + " · " + esc(x.id) + " · oleh " + esc(x.oleh) + "</p>" +
         '<p class="muted" style="margin:0;font-size:13px">' + (x.kalender ? "Pengingat kalender: " + esc(x.undangan) : x.undangan ? "Undangan kalender gagal dikirim ke: " + esc(x.undangan) : "Tanpa undangan kalender") + "</p>" +
         '<div class="tombol-baris">' + aksi + "</div></li>";
     }).join("") + "</ul>";
@@ -160,12 +172,35 @@
     gambarDaftar();
   });
   $("pembinaan-muat").addEventListener("click", muatDaftar);
+  var urlPdf = null;
   $("pembinaan-list").addEventListener("click", function (e) {
+    var l = e.target.closest("[data-lihat-pb]");
+    if (l) {
+      // Buka tab baru saat diklik (agar tidak diblokir browser), lalu isi setelah file datang.
+      var w = window.open("", "_blank");
+      sibuk(l, true, "Membuka…");
+      api("lihatFilePembinaan", { id: l.dataset.lihatPb }).then(function (d) {
+        if (!d.ok) { if (w) w.close(); alert(d.error); return; }
+        var bin = atob(d.data), arr = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        if (urlPdf) URL.revokeObjectURL(urlPdf);
+        urlPdf = URL.createObjectURL(new Blob([arr], { type: "application/pdf" }));
+        if (w) w.location.href = urlPdf;
+        else { var a = document.createElement("a"); a.href = urlPdf; a.download = d.nama; document.body.appendChild(a); a.click(); a.remove(); }
+      }).catch(function (err) { if (w) w.close(); if (err.message !== "auth") alert("Gagal membuka. Coba lagi."); })
+        .finally(function () { sibuk(l, false); });
+      return;
+    }
     var b = e.target.closest("[data-pb]"); if (!b) return;
-    var x = DATA.filter(function (y) { return y.id === b.dataset.pb; })[0], st = b.dataset.st;
+    var x = DATA.filter(function (y) { return y.id === b.dataset.pb; })[0], st = b.dataset.st, catatan = "";
     if (st === "Dibatalkan" && !confirm("Batalkan tugas pembinaan " + x.nama + "? Acara di Google Calendar wali kelas dan siswa ikut dihapus.")) return;
+    if (st === "Perlu perbaikan") {
+      catatan = prompt("Apa yang perlu diperbaiki " + x.nama + "? Catatan ini tampil di Portal Siswa dan Portal Wali Kelas.", "");
+      if (catatan === null) return;
+      if (!catatan.trim()) { alert("Tulis catatan perbaikannya dulu."); return; }
+    }
     sibuk(b, true, "Menyimpan…");
-    api("statusPembinaan", { id: x.id, status: st }).then(function (d) {
+    api("statusPembinaan", { id: x.id, status: st, catatan: catatan }).then(function (d) {
       if (!d.ok) { alert(d.error); return; }
       if (d.pesan) alert(d.pesan);
       return muatDaftar();

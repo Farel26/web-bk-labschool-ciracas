@@ -301,6 +301,30 @@
     $("daftar-pembinaan").innerHTML = list.map(function (x) { return J.kartuPembinaan(x, false); }).join("");
   }
 
+  $("daftar-pembinaan").addEventListener("submit", function (e) {
+    var f = e.target.closest("form.pb-unggah"); if (!f) return;
+    e.preventDefault();
+    var inp = f.querySelector("input[type=file]"), btn = f.querySelector("button[type=submit]"), st = f.querySelector(".form-status");
+    var file = inp.files && inp.files[0];
+    if (!file) { status(st, "Pilih file PDF tugasmu dulu.", "err"); inp.focus(); return; }
+    if (!/pdf$/i.test(file.type) && !/\.pdf$/i.test(file.name)) { status(st, "File harus PDF. Simpan atau ekspor tugasmu sebagai PDF dulu.", "err"); inp.focus(); return; }
+    if (file.size > 10 * 1024 * 1024) { status(st, "Ukuran file maksimal 10 MB. Perkecil dulu PDF-nya.", "err"); inp.focus(); return; }
+    sibuk(btn, true, "Mengunggah…"); status(st, "");
+    var r = new FileReader();
+    r.onerror = function () { sibuk(btn, false); status(st, "File tidak bisa dibaca. Coba pilih ulang.", "err"); };
+    r.onload = function () {
+      var data = String(r.result).split(",")[1] || "";
+      api("kumpulPembinaan", { data: { id: f.dataset.id, file: { name: file.name, type: "application/pdf", data: data } } })
+        .then(function (d) {
+          if (!d.ok) { status(st, d.error, "err"); return; }
+          status(st, "Terkirim. Guru BK akan mengecek tugasmu.", "ok");
+          return muatRingkasan();
+        }).catch(function (err) { if (err.message !== "auth") status(st, "Koneksi bermasalah. Coba lagi.", "err"); })
+        .finally(function () { sibuk(btn, false); });
+    };
+    r.readAsDataURL(file);
+  });
+
   /* ---------- Formulir dari guru BK ---------- */
   var dataFormulir = [];
   function gambarFormulir(list) {

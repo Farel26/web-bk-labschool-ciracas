@@ -60,7 +60,7 @@ var CEK_JENIS = { Curhat: 'Curhat', LaporanPerundungan: 'Laporan perundungan', K
  * saat web pertama kali dipanggil setelah Code.gs diperbarui. Data lama tidak diubah.
  * Kolom pertama setiap tab penting: "Waktu masuk" untuk kotak masuk, "ID" untuk catatan bernomor.
  */
-var SKEMA_VERSI = '2026-12-08-pembinaan-1';
+var SKEMA_VERSI = '2026-12-08-pembinaan-2';
 var RUJUKAN_TAB = 'RujukanWaliKelas';
 var AKUN_WALI_TAB = 'AkunWaliKelas';
 var AKUN_SISWA_TAB = 'AkunSiswa';
@@ -91,7 +91,8 @@ var SKEMA = {
   MutasiSiswa: ['ID', 'Waktu input', 'Tanggal', 'Jenis', 'Nama', 'Kelas', 'Sekolah asal/tujuan', 'Alasan', 'Nomor surat', 'Diinput oleh'],
   AnggaranBK: ['ID', 'Waktu input', 'Tahun ajaran', 'Kebutuhan', 'Harga satuan', 'Jumlah', 'Satuan', 'Total', 'Keterangan', 'Diinput oleh'],
   TugasPembinaan: ['ID', 'Waktu input', 'Nama siswa', 'Kelas', 'Tugas pembinaan', 'Keterangan', 'Tenggat', 'Jam tenggat', 'Status',
-    'Waktu dikumpulkan', 'Undangan kalender', 'ID acara kalender', 'Dibuat oleh']
+    'Waktu dikumpulkan', 'Undangan kalender', 'ID acara kalender', 'Dibuat oleh', 'File tugas ID (jangan diubah)', 'Nama file tugas',
+    'Waktu unggah', 'Catatan guru']
 };
 var CHECKIN_TAB = 'CheckinEmosi', FORM_TAB = 'FormulirSiswa', FORM_ISI_TAB = 'FormulirTerisi', HASIL_TAB = 'HasilPsikotes', CHAT_TAB = 'PesanChat';
 
@@ -466,7 +467,8 @@ function guruApi_(q) {
     case 'penerimaPembinaan': return penerimaPembinaan_(String(q.nama || ''), String(q.kelas || ''));
     case 'simpanPembinaan': return simpanPembinaan_(u, q.data || {});
     case 'daftarPembinaan': return daftarPembinaan_();
-    case 'statusPembinaan': return statusPembinaan_(String(q.id || ''), String(q.status || ''));
+    case 'statusPembinaan': return statusPembinaan_(String(q.id || ''), String(q.status || ''), String(q.catatan || ''));
+    case 'lihatFilePembinaan': return lihatFilePembinaan_(String(q.id || ''));
   }
   return { ok: false, error: 'Aksi tidak dikenal.' };
 }
@@ -1661,6 +1663,7 @@ function siswaApi_(q) {
     case 'checkin': return checkinSiswa_(u, q.data || {});
     case 'tandaiFormulir': return tandaiFormulir_(u, String(q.id || ''), q.selesai === true);
     case 'lihatHasil': return lihatHasil_(String(q.id || ''), u);
+    case 'kumpulPembinaan': return kumpulPembinaan_(u, q.data || {});
     case 'chatAmbil': return chatAmbil_(u.id, Number(q.sejak) || 0, 'siswa');
     case 'chatKirim': return chatKirimSiswa_(u, String(q.isi || ''));
     case 'angketStatus': return statusAngket_(u);
@@ -2872,7 +2875,9 @@ function kelasWali_(u) {
  * Sekali saja: pemilik script menjalankan izinkanKalender() di editor lalu klik Izinkan (akses Google Calendar).
  */
 var PEMBINAAN_TAB = 'TugasPembinaan';
-var PEMBINAAN_STATUS = ['Belum dikumpulkan', 'Sudah dikumpulkan', 'Dibatalkan'];
+// 0-2 dipakai sejak awal; 3-4 untuk tugas yang dikumpulkan siswa sebagai PDF lewat Portal Siswa.
+var PEMBINAAN_STATUS = ['Belum dikumpulkan', 'Sudah dikumpulkan', 'Dibatalkan', 'Menunggu dicek', 'Perlu perbaikan'];
+var PEMBINAAN_FOLDER = 'Tugas Pembinaan Web BK';
 var KALENDER_PEMBINAAN = 'BK Labschool Ciracas - Pembinaan';
 
 function izinkanKalender() {
@@ -2979,11 +2984,16 @@ function barisPembinaan_(t, row) {
   var tgl = tglKey_(sel_(t, row, 'Tenggat')), jamV = sel_(t, row, 'Jam tenggat');
   var jam = isDate_(jamV) ? Utilities.formatDate(jamV, TZ, 'HH:mm') : teks_(jamV);
   var st = teks_(sel_(t, row, 'Status')) || PEMBINAAN_STATUS[0];
-  var lewat = false;
-  if (st === PEMBINAAN_STATUS[0] && tgl) { try { lewat = waktuTenggat_(tgl, /^\d{2}:\d{2}$/.test(jam) ? jam : '23:59').getTime() < Date.now(); } catch (e) {} }
+  var lewat = false, batas = null, unggah = teks_(sel_(t, row, 'Waktu unggah'));
+  if (tgl) { try { batas = waktuTenggat_(tgl, /^\d{2}:\d{2}$/.test(jam) ? jam : '23:59'); } catch (e) {} }
+  if (batas && (st === PEMBINAAN_STATUS[0] || st === PEMBINAAN_STATUS[4])) lewat = batas.getTime() < Date.now();
+  var unggahTelat = false;
+  if (batas && unggah) { try { unggahTelat = Utilities.parseDate(unggah, TZ, 'yyyy-MM-dd HH:mm').getTime() > batas.getTime(); } catch (e) {} }
   return { id: teks_(row[0]), nama: teks_(sel_(t, row, 'Nama siswa')), kelas: teks_(sel_(t, row, 'Kelas')), tugas: teks_(sel_(t, row, 'Tugas pembinaan')),
     keterangan: teks_(sel_(t, row, 'Keterangan')), tenggat: tgl, jam: jam, status: st, terlambat: lewat,
-    dikumpulkan: teks_(sel_(t, row, 'Waktu dikumpulkan')), oleh: teks_(sel_(t, row, 'Dibuat oleh')) };
+    dikumpulkan: teks_(sel_(t, row, 'Waktu dikumpulkan')), oleh: teks_(sel_(t, row, 'Dibuat oleh')),
+    file: !!teks_(sel_(t, row, 'File tugas ID (jangan diubah)')), namaFile: teks_(sel_(t, row, 'Nama file tugas')), unggah: unggah,
+    unggahTerlambat: unggahTelat, catatan: teks_(sel_(t, row, 'Catatan guru')) };
 }
 
 function daftarPembinaan_() {
@@ -3010,19 +3020,22 @@ function pembinaanUntuk_(nama, kelas) {
     out.push(x);
   });
   return out.sort(function (a, b) {
-    var sa = a.status === PEMBINAAN_STATUS[0], sb = b.status === PEMBINAAN_STATUS[0];
+    var sa = a.status !== PEMBINAAN_STATUS[1], sb = b.status !== PEMBINAAN_STATUS[1];
     if (sa !== sb) return sa ? -1 : 1;
     return (a.tenggat + a.jam) < (b.tenggat + b.jam) ? (sa ? -1 : 1) : (sa ? 1 : -1);
   }).slice(0, 50);
 }
 
-function statusPembinaan_(id, status) {
-  if (PEMBINAAN_STATUS.indexOf(status) < 0) return { ok: false, error: 'Status tidak dikenal.' };
+function statusPembinaan_(id, status, catatan) {
+  if ([0, 1, 2, 4].map(function (i) { return PEMBINAAN_STATUS[i]; }).indexOf(status) < 0) return { ok: false, error: 'Status tidak dikenal.' };
   var a = cariBaris_(PEMBINAAN_TAB, 'ID', id);
   if (!a) return { ok: false, error: 'Tugas pembinaan tidak ditemukan.' };
+  catatan = clean_(String(catatan || '').trim().slice(0, 300));
+  if (status === PEMBINAAN_STATUS[4] && !catatan) return { ok: false, error: 'Tulis apa yang perlu diperbaiki siswa.' };
   var lama = teks_(sel_(a.t, a.row, 'Status'));
   tulisSel_(a.t, a.baris, 'Status', status);
-  tulisSel_(a.t, a.baris, 'Waktu dikumpulkan', status === PEMBINAAN_STATUS[1] ? Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm') : '');
+  tulisSel_(a.t, a.baris, 'Waktu dikumpulkan', status === PEMBINAAN_STATUS[1] ? (teks_(sel_(a.t, a.row, 'Waktu unggah')) || Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm')) : '');
+  if (status === PEMBINAAN_STATUS[4] || status === PEMBINAAN_STATUS[1]) tulisSel_(a.t, a.baris, 'Catatan guru', catatan);
   var pesan = '';
   var ids = teks_(sel_(a.t, a.row, 'ID acara kalender')).split(',').filter(String);
   if (ids.length && lama !== status) {
@@ -3030,12 +3043,62 @@ function statusPembinaan_(id, status) {
       var k = kalenderPembinaan_();
       ids.forEach(function (eid) {
         var ev = k.getEventById(eid); if (!ev) return;
-        var judul = ev.getTitle().replace(/^\[(Sudah dikumpulkan|Dibatalkan)\] /, '');
+        var judul = ev.getTitle().replace(/^\[(Sudah dikumpulkan|Dibatalkan|Perlu perbaikan)\] /, '');
         if (status === PEMBINAAN_STATUS[2]) ev.deleteEvent();
-        else ev.setTitle(status === PEMBINAAN_STATUS[1] ? '[Sudah dikumpulkan] ' + judul : judul);
+        else ev.setTitle(status === PEMBINAAN_STATUS[1] ? '[Sudah dikumpulkan] ' + judul : status === PEMBINAAN_STATUS[4] ? '[Perlu perbaikan] ' + judul : judul);
       });
       if (status === PEMBINAAN_STATUS[2]) tulisSel_(a.t, a.baris, 'ID acara kalender', '');
     } catch (err) { pesan = 'Status tersimpan, tetapi acara kalender belum ikut diperbarui.'; }
   }
   return { ok: true, pesan: pesan };
+}
+
+// Siswa mengumpulkan tugas pembinaan sebagai PDF (maks 10 MB). File disimpan privat di folder
+// "Tugas Pembinaan Web BK" (di sebelah sheet ini); hanya guru BK yang bisa membukanya lewat dashboard.
+function kumpulPembinaan_(u, d) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    var a = cariBaris_(PEMBINAAN_TAB, 'ID', String(d.id || ''));
+    if (!a || norm_(sel_(a.t, a.row, 'Nama siswa')) !== norm_(u.nama) || normKelas_(sel_(a.t, a.row, 'Kelas')) !== normKelas_(u.kelas))
+      return { ok: false, error: 'Tugas tidak ditemukan.' };
+    var st = teks_(sel_(a.t, a.row, 'Status'));
+    if (st === PEMBINAAN_STATUS[1]) return { ok: false, error: 'Tugas ini sudah diterima guru BK.' };
+    if (st === PEMBINAAN_STATUS[2]) return { ok: false, error: 'Tugas ini sudah dibatalkan guru BK.' };
+    var f = d.file || {}, bytes;
+    if (f.type !== 'application/pdf' && !/\.pdf$/i.test(String(f.name || ''))) return { ok: false, error: 'File harus PDF.' };
+    try { bytes = Utilities.base64Decode(String(f.data || '')); } catch (err) { return { ok: false, error: 'File rusak. Coba pilih ulang.' }; }
+    if (!bytes.length) return { ok: false, error: 'File kosong.' };
+    if (bytes.length > SCAN_MAKS) return { ok: false, error: 'Ukuran file maksimal 10 MB.' };
+    if (String.fromCharCode(bytes[0], bytes[1], bytes[2], bytes[3]) !== '%PDF') return { ok: false, error: 'File ini bukan PDF. Simpan atau ekspor tugasmu sebagai PDF dulu.' };
+    var lamaId = teks_(sel_(a.t, a.row, 'File tugas ID (jangan diubah)'));
+    var id = teks_(a.row[0]), waktu = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm');
+    var aman = function (x) { return String(x || '').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60); };
+    var file = subfolder_(PEMBINAAN_FOLDER).createFile(Utilities.newBlob(bytes, 'application/pdf',
+      [id, aman(u.nama), aman(u.kelas), waktu.replace(/[: ]/g, '-')].join(' - ') + '.pdf'));
+    file.setDescription('Tugas pembinaan ' + id + ' dikumpulkan lewat Portal Siswa oleh ' + u.nama + ' (' + u.kelas + ')');
+    if (lamaId) { try { DriveApp.getFileById(lamaId).setTrashed(true); } catch (err) {} }   // versi lama ke Sampah Drive
+    tulisSel_(a.t, a.baris, 'File tugas ID (jangan diubah)', file.getId());
+    tulisSel_(a.t, a.baris, 'Nama file tugas', clean_(String(f.name || 'tugas.pdf').slice(0, 150)));
+    tulisSel_(a.t, a.baris, 'Waktu unggah', waktu);
+    tulisSel_(a.t, a.baris, 'Status', PEMBINAAN_STATUS[3]);
+    return { ok: true, waktu: waktu };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function lihatFilePembinaan_(id) {
+  var a = cariBaris_(PEMBINAAN_TAB, 'ID', id);
+  if (!a) return { ok: false, error: 'Tugas tidak ditemukan.' };
+  var fid = teks_(sel_(a.t, a.row, 'File tugas ID (jangan diubah)'));
+  if (!fid) return { ok: false, error: 'Siswa belum mengunggah file.' };
+  try {
+    var f = DriveApp.getFileById(fid);
+    if (f.isTrashed()) return { ok: false, error: 'File sudah dihapus dari Drive.' };
+    var b = f.getBlob();
+    return { ok: true, nama: f.getName(), mime: 'application/pdf', data: Utilities.base64Encode(b.getBytes()) };
+  } catch (err) {
+    return { ok: false, error: 'File tidak dapat dibuka. Mungkin sudah dipindah atau dihapus dari Drive.' };
+  }
 }
