@@ -113,7 +113,7 @@
     if (sesi && sesi.token && !pesan) api("logout").catch(function () {});
     simpanSesi(null);
     pmBerhenti(); chatBerhenti();
-    $("chat-isi").innerHTML = ""; $("daftar-hasil").innerHTML = ""; $("daftar-formulir").innerHTML = ""; $("sek-formulir").hidden = true;
+    $("chat-isi").innerHTML = ""; $("daftar-hasil").innerHTML = ""; $("daftar-formulir").innerHTML = ""; $("sek-formulir").hidden = true; $("daftar-pembinaan").innerHTML = ""; $("sek-pembinaan").hidden = true;
     $("panel-portal").hidden = true; $("panel-masuk").hidden = false;
     $("form-masuk").reset(); $("daftar-ajuan").innerHTML = ""; $("target-list").innerHTML = ""; $("daftar-tes").innerHTML = "";
     pilihMode("masuk");
@@ -135,7 +135,7 @@
         return (a.tenggat || "9999") < (b.tenggat || "9999") ? -1 : 1;
       });
       gambarAjuan(d.pengajuan); gambarTarget(); gambarTes(d.tes);
-      gambarCheckin(d.checkin, d.hariIni, d.perasaan); gambarFormulir(d.formulir || []); gambarHasil(d.hasil || []);
+      gambarCheckin(d.checkin, d.hariIni, d.perasaan); gambarFormulir(d.formulir || []); gambarHasil(d.hasil || []); gambarPembinaan(d.pembinaan || []);
       setBadgeChat(d.chatBaru || 0);
       if (!chat.mulai) chatMulai();
     }).catch(function (err) { if (err.message !== "auth") box.innerHTML = '<p class="muted">Gagal memuat. Coba lagi.</p>'; });
@@ -294,6 +294,12 @@
   $("ci-dukungan").addEventListener("click", function (e) {
     if (e.target.closest("[data-ke=chat]")) { $("sek-chat").scrollIntoView({ behavior: "smooth", block: "start" }); $("chat-teks").focus({ preventScroll: true }); }
   });
+
+  /* ---------- Tugas pembinaan (pengingat tenggat) ---------- */
+  function gambarPembinaan(list) {
+    $("sek-pembinaan").hidden = !list.length;
+    $("daftar-pembinaan").innerHTML = list.map(function (x) { return J.kartuPembinaan(x, false); }).join("");
+  }
 
   /* ---------- Formulir dari guru BK ---------- */
   var dataFormulir = [];

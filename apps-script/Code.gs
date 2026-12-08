@@ -60,7 +60,7 @@ var CEK_JENIS = { Curhat: 'Curhat', LaporanPerundungan: 'Laporan perundungan', K
  * saat web pertama kali dipanggil setelah Code.gs diperbarui. Data lama tidak diubah.
  * Kolom pertama setiap tab penting: "Waktu masuk" untuk kotak masuk, "ID" untuk catatan bernomor.
  */
-var SKEMA_VERSI = '2026-11-18-wali-1';
+var SKEMA_VERSI = '2026-12-08-pembinaan-1';
 var RUJUKAN_TAB = 'RujukanWaliKelas';
 var AKUN_WALI_TAB = 'AkunWaliKelas';
 var AKUN_SISWA_TAB = 'AkunSiswa';
@@ -89,7 +89,9 @@ var SKEMA = {
   LaporanKejadian: ['Kode pelanggaran', 'Poin'],
   KatalogPoin: ['Kode', 'Kelompok', 'Pelanggaran', 'Poin', 'Aktif'],
   MutasiSiswa: ['ID', 'Waktu input', 'Tanggal', 'Jenis', 'Nama', 'Kelas', 'Sekolah asal/tujuan', 'Alasan', 'Nomor surat', 'Diinput oleh'],
-  AnggaranBK: ['ID', 'Waktu input', 'Tahun ajaran', 'Kebutuhan', 'Harga satuan', 'Jumlah', 'Satuan', 'Total', 'Keterangan', 'Diinput oleh']
+  AnggaranBK: ['ID', 'Waktu input', 'Tahun ajaran', 'Kebutuhan', 'Harga satuan', 'Jumlah', 'Satuan', 'Total', 'Keterangan', 'Diinput oleh'],
+  TugasPembinaan: ['ID', 'Waktu input', 'Nama siswa', 'Kelas', 'Tugas pembinaan', 'Keterangan', 'Tenggat', 'Jam tenggat', 'Status',
+    'Waktu dikumpulkan', 'Undangan kalender', 'ID acara kalender', 'Dibuat oleh']
 };
 var CHECKIN_TAB = 'CheckinEmosi', FORM_TAB = 'FormulirSiswa', FORM_ISI_TAB = 'FormulirTerisi', HASIL_TAB = 'HasilPsikotes', CHAT_TAB = 'PesanChat';
 
@@ -461,6 +463,10 @@ function guruApi_(q) {
     case 'simpanAnggaran': return simpanAnggaran_(u, q.data || {});
     case 'daftarAnggaran': return daftarAnggaran_();
     case 'hapusAnggaran': return hapusBarisId_(ANGGARAN_TAB, String(q.id || ''), 'Baris anggaran tidak ditemukan.');
+    case 'penerimaPembinaan': return penerimaPembinaan_(String(q.nama || ''), String(q.kelas || ''));
+    case 'simpanPembinaan': return simpanPembinaan_(u, q.data || {});
+    case 'daftarPembinaan': return daftarPembinaan_();
+    case 'statusPembinaan': return statusPembinaan_(String(q.id || ''), String(q.status || ''));
   }
   return { ok: false, error: 'Aksi tidak dikenal.' };
 }
@@ -1784,7 +1790,7 @@ function ringkasanSiswa_(u) {
   });
   tes.reverse();
   return { ok: true, nama: u.nama, kelas: u.kelas, pengajuan: pengajuan, target: target, tes: tes.slice(0, 5), bidang: TARGET_BIDANG,
-    checkin: checkinSiswaRiwayat_(u), hariIni: hariIni_(), formulir: formulirUntuk_(u), hasil: hasilUntuk_(u, kembar),
+    checkin: checkinSiswaRiwayat_(u), hariIni: hariIni_(), formulir: formulirUntuk_(u), hasil: hasilUntuk_(u, kembar), pembinaan: pembinaanUntuk_(u.nama, u.kelas),
     chatBaru: chatBelumDibaca_(u.id, 'Guru BK'), perasaan: PERASAAN };
 }
 
@@ -2852,5 +2858,184 @@ function kelasWali_(u) {
   var poin = rekapPoin_(k, '', '').items.map(function (x) {
     return { nama: x.nama, total: x.total, catatan: x.catatan.map(function (c) { return { tanggal: c.tanggal, kode: c.kode, poin: c.poin }; }) };
   });
-  return { ok: true, kelas: k, siswa: siswa, poin: poin };
+  return { ok: true, kelas: k, siswa: siswa, poin: poin, pembinaan: pembinaanUntuk_('', k) };
+}
+
+
+/* ================= Tugas pembinaan + pengingat Google Calendar =================
+ * Guru BK mencatat tugas pembinaan untuk satu siswa beserta tenggat pengumpulannya.
+ * Web lalu membuat 2 acara di kalender "BK Labschool Ciracas - Pembinaan" milik akun pemilik Apps Script
+ * dan mengundang wali kelas (email akun portal wali) serta siswa (email akun portal siswa, atau email
+ * yang diketik guru). Undangan otomatis masuk ke Google Calendar mereka:
+ *   1) Pengingat H-1 pukul 07.00, 2) Tenggat pada jam yang ditentukan.
+ * Isi acara hanya nama tugas, tenggat, dan keterangan dari guru BK; uraian pelanggaran tidak ikut.
+ * Sekali saja: pemilik script menjalankan izinkanKalender() di editor lalu klik Izinkan (akses Google Calendar).
+ */
+var PEMBINAAN_TAB = 'TugasPembinaan';
+var PEMBINAAN_STATUS = ['Belum dikumpulkan', 'Sudah dikumpulkan', 'Dibatalkan'];
+var KALENDER_PEMBINAAN = 'BK Labschool Ciracas - Pembinaan';
+
+function izinkanKalender() {
+  var k = kalenderPembinaan_();
+  Logger.log('Kalender siap: ' + k.getName());
+}
+
+function kalenderPembinaan_() {
+  var props = PropertiesService.getScriptProperties(), id = props.getProperty('KALENDER_PEMBINAAN_ID');
+  var k = id ? CalendarApp.getCalendarById(id) : null;
+  if (!k) {
+    k = CalendarApp.getCalendarsByName(KALENDER_PEMBINAAN)[0] || CalendarApp.createCalendar(KALENDER_PEMBINAAN, { color: CalendarApp.Color.ORANGE });
+    props.setProperty('KALENDER_PEMBINAAN_ID', k.getId());
+  }
+  return k;
+}
+
+function emailWaliKelas_(kelas) {
+  var t = tabel_(AKUN_WALI_TAB), k = normKelas_(kelas), out = [];
+  t.rows.forEach(function (r) {
+    var email = String(r[0] || '').trim().toLowerCase();
+    if (!emailValid_(email) || normKelas_(sel_(t, r, 'Kelas perwalian')) !== k) return;
+    if (String(sel_(t, r, 'Aktif')).trim().toUpperCase() !== 'YA') return;
+    out.push({ email: email, nama: teks_(sel_(t, r, 'Nama')) });
+  });
+  return out;
+}
+
+function emailAkunSiswa_(nama, kelas) {
+  var t = tabel_(AKUN_SISWA_TAB), n = norm_(nama), k = normKelas_(kelas);
+  for (var r = 0; r < t.rows.length; r++) {
+    var row = t.rows[r];
+    if (norm_(sel_(t, row, 'Nama')) !== n || normKelas_(sel_(t, row, 'Kelas')) !== k) continue;
+    if (String(sel_(t, row, 'Aktif')).trim().toUpperCase() !== 'YA') continue;
+    var e = String(sel_(t, row, 'Email')).trim().toLowerCase();
+    if (emailValid_(e) && !/@example\.(com|org|net)$/.test(e)) return e;
+  }
+  return '';
+}
+
+// Untuk formulir guru: siapa saja yang akan diundang sebelum disimpan.
+function penerimaPembinaan_(nama, kelas) {
+  if (!kelas) return { ok: false, error: 'Pilih kelas dulu.' };
+  return { ok: true, wali: emailWaliKelas_(kelas), siswa: nama ? emailAkunSiswa_(nama, kelas) : '' };
+}
+
+function waktuTenggat_(tgl, jam) {
+  return Utilities.parseDate(tgl + ' ' + jam, TZ, 'yyyy-MM-dd HH:mm');
+}
+
+function simpanPembinaan_(u, d) {
+  var nama = rapiNama_(d.nama), kelas = normKelas_(d.kelas), tugas = String(d.tugas || '').trim();
+  if (!nama || !kelas || !tugas) return { ok: false, error: 'Isi kelas, nama siswa, dan tugas pembinaan.' };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(d.tenggat || ''))) return { ok: false, error: 'Isi tanggal tenggat.' };
+  var jam = /^\d{2}:\d{2}$/.test(String(d.jam || '')) ? String(d.jam) : '14:00';
+  var batas = waktuTenggat_(d.tenggat, jam);
+  if (batas.getTime() < Date.now()) return { ok: false, error: 'Tenggat sudah lewat. Pilih tanggal dan jam yang akan datang.' };
+  if (!dataSiswa_().some(function (s) { return norm_(s.nama) === norm_(nama) && normKelas_(s.kelas) === kelas; }))
+    return { ok: false, error: 'Nama siswa tidak ada di Data siswa kelas ' + kelas + '.' };
+
+  var undang = [];
+  if (d.kirimWali !== false) emailWaliKelas_(kelas).forEach(function (w) { undang.push(w.email); });
+  var es = String(d.emailSiswa || '').trim().toLowerCase();
+  if (es && !emailValid_(es)) return { ok: false, error: 'Email siswa tidak valid.' };
+  if (d.kirimSiswa !== false) { es = es || emailAkunSiswa_(nama, kelas); if (es) undang.push(es); }
+  undang = undang.filter(function (e, i) { return undang.indexOf(e) === i; });
+
+  var ket = clean_(String(d.keterangan || '').slice(0, 500));
+  var id = tulisBaris_(PEMBINAAN_TAB, { 'Nama siswa': nama, 'Kelas': kelas, 'Tugas pembinaan': clean_(tugas.slice(0, 200)), 'Keterangan': ket,
+    'Tenggat': d.tenggat, 'Jam tenggat': "'" + jam, 'Status': PEMBINAAN_STATUS[0], 'Undangan kalender': undang.join(', '), 'Dibuat oleh': u.nama }, 'PB');
+
+  var kal = { ok: false, pesan: 'Tidak ada email untuk diundang.' };
+  if (undang.length) kal = buatAcaraPembinaan_(id, nama, kelas, tugas, ket, d.tenggat, jam, undang, u.nama);
+  if (kal.ok) {
+    var a = cariBaris_(PEMBINAAN_TAB, 'ID', id);
+    if (a) tulisSel_(a.t, a.baris, 'ID acara kalender', kal.ids.join(','));
+  }
+  return { ok: true, id: id, undangan: undang, kalender: kal.ok, pesanKalender: kal.ok ? '' : kal.pesan };
+}
+
+function buatAcaraPembinaan_(id, nama, kelas, tugas, ket, tgl, jam, undang, oleh) {
+  try {
+    var k = kalenderPembinaan_(), batas = waktuTenggat_(tgl, jam), ids = [];
+    var desk = 'Tugas pembinaan: ' + tugas + (ket ? '\n' + ket : '') +
+      '\n\nSiswa: ' + nama + ' (' + kelas + ')\nTenggat: ' + Utilities.formatDate(batas, TZ, 'EEEE, d MMMM yyyy') + ' pukul ' + jam + ' WIB' +
+      '\nDikumpulkan ke guru BK (' + oleh + ').\n\nCek juga di Portal Siswa / Portal Wali Kelas web BK SMP Labschool Ciracas.\nNo. ' + id;
+    var opsi = { description: desk, location: 'Ruang BK SMP Labschool Ciracas', guests: undang.join(','), sendInvites: true };
+    var h1 = Utilities.parseDate(Utilities.formatDate(new Date(batas.getTime() - 864e5), TZ, 'yyyy-MM-dd') + ' 07:00', TZ, 'yyyy-MM-dd HH:mm');
+    if (h1.getTime() > Date.now() + 15 * 60000) {
+      var e1 = k.createEvent('Pengingat: besok tenggat tugas pembinaan ' + nama + ' (' + kelas + ')', h1, new Date(h1.getTime() + 15 * 60000), opsi);
+      e1.removeAllReminders(); e1.addPopupReminder(10);
+      ids.push(e1.getId());
+    }
+    var e2 = k.createEvent('Tenggat tugas pembinaan: ' + nama + ' (' + kelas + ')', new Date(batas.getTime() - 30 * 60000), batas, opsi);
+    e2.removeAllReminders(); e2.addPopupReminder(120); e2.addPopupReminder(30);
+    ids.push(e2.getId());
+    return { ok: true, ids: ids };
+  } catch (err) {
+    return { ok: false, pesan: 'Undangan kalender belum terkirim: ' + String(err && err.message || err).slice(0, 160) };
+  }
+}
+
+function barisPembinaan_(t, row) {
+  var tgl = tglKey_(sel_(t, row, 'Tenggat')), jamV = sel_(t, row, 'Jam tenggat');
+  var jam = isDate_(jamV) ? Utilities.formatDate(jamV, TZ, 'HH:mm') : teks_(jamV);
+  var st = teks_(sel_(t, row, 'Status')) || PEMBINAAN_STATUS[0];
+  var lewat = false;
+  if (st === PEMBINAAN_STATUS[0] && tgl) { try { lewat = waktuTenggat_(tgl, /^\d{2}:\d{2}$/.test(jam) ? jam : '23:59').getTime() < Date.now(); } catch (e) {} }
+  return { id: teks_(row[0]), nama: teks_(sel_(t, row, 'Nama siswa')), kelas: teks_(sel_(t, row, 'Kelas')), tugas: teks_(sel_(t, row, 'Tugas pembinaan')),
+    keterangan: teks_(sel_(t, row, 'Keterangan')), tenggat: tgl, jam: jam, status: st, terlambat: lewat,
+    dikumpulkan: teks_(sel_(t, row, 'Waktu dikumpulkan')), oleh: teks_(sel_(t, row, 'Dibuat oleh')) };
+}
+
+function daftarPembinaan_() {
+  var t = tabel_(PEMBINAAN_TAB), out = [];
+  for (var r = t.rows.length - 1; r >= 0 && out.length < 300; r--) {
+    var row = t.rows[r]; if (!row[0]) continue;
+    var x = barisPembinaan_(t, row);
+    x.undangan = teks_(sel_(t, row, 'Undangan kalender'));
+    x.kalender = !!teks_(sel_(t, row, 'ID acara kalender'));
+    out.push(x);
+  }
+  return { ok: true, items: out };
+}
+
+// Untuk portal: siswa melihat tugasnya sendiri (nama + kelas); wali kelas melihat satu kelas (nama kosong).
+function pembinaanUntuk_(nama, kelas) {
+  var t = tabel_(PEMBINAAN_TAB), n = norm_(nama), k = normKelas_(kelas), out = [];
+  t.rows.forEach(function (row) {
+    if (!row[0] || normKelas_(sel_(t, row, 'Kelas')) !== k) return;
+    if (n && norm_(sel_(t, row, 'Nama siswa')) !== n) return;
+    var x = barisPembinaan_(t, row);
+    if (x.status === 'Dibatalkan') return;
+    delete x.oleh;
+    out.push(x);
+  });
+  return out.sort(function (a, b) {
+    var sa = a.status === PEMBINAAN_STATUS[0], sb = b.status === PEMBINAAN_STATUS[0];
+    if (sa !== sb) return sa ? -1 : 1;
+    return (a.tenggat + a.jam) < (b.tenggat + b.jam) ? (sa ? -1 : 1) : (sa ? 1 : -1);
+  }).slice(0, 50);
+}
+
+function statusPembinaan_(id, status) {
+  if (PEMBINAAN_STATUS.indexOf(status) < 0) return { ok: false, error: 'Status tidak dikenal.' };
+  var a = cariBaris_(PEMBINAAN_TAB, 'ID', id);
+  if (!a) return { ok: false, error: 'Tugas pembinaan tidak ditemukan.' };
+  var lama = teks_(sel_(a.t, a.row, 'Status'));
+  tulisSel_(a.t, a.baris, 'Status', status);
+  tulisSel_(a.t, a.baris, 'Waktu dikumpulkan', status === PEMBINAAN_STATUS[1] ? Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm') : '');
+  var pesan = '';
+  var ids = teks_(sel_(a.t, a.row, 'ID acara kalender')).split(',').filter(String);
+  if (ids.length && lama !== status) {
+    try {
+      var k = kalenderPembinaan_();
+      ids.forEach(function (eid) {
+        var ev = k.getEventById(eid); if (!ev) return;
+        var judul = ev.getTitle().replace(/^\[(Sudah dikumpulkan|Dibatalkan)\] /, '');
+        if (status === PEMBINAAN_STATUS[2]) ev.deleteEvent();
+        else ev.setTitle(status === PEMBINAAN_STATUS[1] ? '[Sudah dikumpulkan] ' + judul : judul);
+      });
+      if (status === PEMBINAAN_STATUS[2]) tulisSel_(a.t, a.baris, 'ID acara kalender', '');
+    } catch (err) { pesan = 'Status tersimpan, tetapi acara kalender belum ikut diperbarui.'; }
+  }
+  return { ok: true, pesan: pesan };
 }

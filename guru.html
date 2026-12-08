@@ -66,6 +66,7 @@
           <button type="button" class="dash-tab" role="tab" id="t-chat" data-tab="chat" aria-controls="tab-chat" aria-selected="false" tabindex="-1">Chat siswa <span class="badge" id="badge-chat" hidden></span></button>
           <button type="button" class="dash-tab" role="tab" id="t-checkin" data-tab="checkin" aria-controls="tab-checkin" aria-selected="false" tabindex="-1">Check-in emosi <span class="badge" id="badge-checkin" hidden></span></button>
           <button type="button" class="dash-tab" role="tab" id="t-pantau" data-tab="pantau" aria-controls="tab-pantau" aria-selected="false" tabindex="-1">Pemantauan <span class="badge" id="badge-pantau" hidden></span></button>
+          <button type="button" class="dash-tab" role="tab" id="t-pembinaan" data-tab="pembinaan" aria-controls="tab-pembinaan" aria-selected="false" tabindex="-1">Tugas pembinaan <span class="badge" id="badge-pembinaan" hidden></span></button>
           <button type="button" class="dash-tab" role="tab" id="t-jurnal" data-tab="jurnal" aria-controls="tab-jurnal" aria-selected="false" tabindex="-1">Jurnal harian</button>
           <span class="rg-grp" role="presentation">Asesmen</span>
           <button type="button" class="dash-tab" role="tab" id="t-angket" data-tab="angket" aria-controls="tab-angket" aria-selected="false" tabindex="-1">Hasil angket</button>
@@ -350,6 +351,42 @@
         <div id="hasil-list" style="margin-top: 16px"></div>
       </div>
 
+      <!-- Tugas pembinaan + pengingat Google Calendar -->
+      <div id="tab-pembinaan" class="dash-panel" role="tabpanel" aria-labelledby="t-pembinaan" hidden>
+        <div class="rg-head"><span class="eyebrow">Layanan</span><h2>Tugas pembinaan</h2></div>
+        <form id="form-pembinaan" class="card-form" novalidate>
+          <h2 class="dash-h">Beri tugas pembinaan</h2>
+          <p class="muted" style="margin: 0">Tugas tampil di Portal Siswa dan Portal Wali Kelas. Wali kelas dan siswa juga mendapat undangan Google Calendar: pengingat H-1 pukul 07.00 dan saat tenggat.</p>
+          <div class="g-kelas-nama">
+            <div class="field"><label for="pb-kelas">1. Kelas</label><select id="pb-kelas" required><option value="">Memuat…</option></select></div>
+            <div class="field"><label for="pb-nama">2. Nama siswa</label><select id="pb-nama" required disabled><option value="">Pilih kelas dulu</option></select></div>
+          </div>
+          <div class="field"><label for="pb-tugas">Tugas pembinaan</label><input id="pb-tugas" type="text" maxlength="200" required placeholder="mis. Menulis refleksi 1 halaman tentang datang tepat waktu"></div>
+          <div class="field"><label for="pb-ket">Keterangan (opsional)</label><textarea id="pb-ket" rows="2" maxlength="500" placeholder="mis. Ditulis tangan, dikumpulkan ke ruang BK, ditandatangani orang tua."></textarea><span class="hint">Terlihat oleh siswa dan wali kelas, termasuk di kalender. Jangan tulis uraian pelanggaran atau hal rahasia.</span></div>
+          <div class="g2" style="gap: 16px">
+            <div class="field"><label for="pb-tenggat">Tenggat pengumpulan</label><input id="pb-tenggat" type="date" required></div>
+            <div class="field"><label for="pb-jam">Jam</label><input id="pb-jam" type="time" value="14:00" required></div>
+          </div>
+          <fieldset class="field pb-penerima" style="border: 0; padding: 0; margin: 0">
+            <legend style="font-size: 14px; font-weight: 600; color: #12204F; margin-bottom: 8px; padding: 0">Kirim pengingat ke Google Calendar</legend>
+            <div id="pb-penerima"><p class="muted" style="margin: 0; font-size: 14px">Pilih siswa dulu untuk melihat siapa yang akan diundang.</p></div>
+          </fieldset>
+          <div class="tombol-baris"><button type="submit" class="btn-solid">Simpan dan kirim pengingat</button></div>
+          <p class="form-status" id="pembinaan-status" role="status" aria-live="polite"></p>
+        </form>
+        <div class="bar-aksi" style="margin-top: 24px">
+          <h2 class="dash-h">Daftar tugas pembinaan</h2>
+          <div class="seg" id="pb-filter" role="group" aria-label="Saring tugas">
+            <button type="button" class="seg-btn" data-f="aktif" aria-pressed="true">Belum dikumpulkan</button>
+            <button type="button" class="seg-btn" data-f="lewat" aria-pressed="false">Lewat tenggat</button>
+            <button type="button" class="seg-btn" data-f="selesai" aria-pressed="false">Sudah dikumpulkan</button>
+            <button type="button" class="seg-btn" data-f="semua" aria-pressed="false">Semua</button>
+          </div>
+          <button type="button" id="pembinaan-muat" class="btn-mini">Muat ulang</button>
+        </div>
+        <div id="pembinaan-list" aria-live="polite"></div>
+      </div>
+
       <!-- Formulir siswa -->
       <div id="tab-formulir" class="dash-panel" role="tabpanel" aria-labelledby="t-formulir" hidden>
         <div class="rg-head"><span class="eyebrow">Asesmen</span><h2>Formulir siswa</h2></div>
@@ -511,6 +548,7 @@
 <script src="assets/js/ruang-guru.js?v=20261207a"></script>
 <script src="assets/js/hasil-angket.js?v=20261117b"></script>
 <script src="assets/js/administrasi.js?v=20261117b"></script>
+<script src="assets/js/pembinaan.js?v=20261208a"></script>
 <script src="assets/js/guru.js?v=20261207a"></script>
 </body>
 </html>

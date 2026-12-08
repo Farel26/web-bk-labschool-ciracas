@@ -93,10 +93,11 @@
       }).join("");
     }
     muatDaftar();
+    if (!KELAS) muatKelas();   // badge tugas pembinaan langsung tampil
   }
 
   function keluar(pesan) {
-    KELAS = null; $("kelas-isi").innerHTML = ""; $("poin-isi").innerHTML = ""; pilihTabWali("rujukan");
+    KELAS = null; $("kelas-isi").innerHTML = ""; $("poin-isi").innerHTML = ""; $("pembinaan-isi").innerHTML = ""; $("badge-pembinaan").hidden = true; pilihTabWali("rujukan");
     if (sesi && sesi.token && !pesan) api("logout").catch(function () {});
     simpanSesi(null);
     $("panel-portal").hidden = true; $("panel-masuk").hidden = false;
@@ -173,7 +174,7 @@
   var KELAS = null, tabWali = "rujukan";
   function pilihTabWali(t) {
     tabWali = t;
-    ["rujukan", "kelas", "poin"].forEach(function (x) {
+    ["rujukan", "kelas", "poin", "pembinaan"].forEach(function (x) {
       var b = $("wt-" + x), aktif = x === t;
       b.setAttribute("aria-selected", aktif ? "true" : "false"); b.tabIndex = aktif ? 0 : -1;
       $("wp-" + x).hidden = !aktif;
@@ -183,17 +184,17 @@
   $("wali-tabs").addEventListener("click", function (e) { var b = e.target.closest("[data-wt]"); if (b) pilihTabWali(b.dataset.wt); });
   $("wali-tabs").addEventListener("keydown", function (e) {
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-    var L = ["rujukan", "kelas", "poin"], i = L.indexOf(tabWali), n = L[(i + (e.key === "ArrowRight" ? 1 : 2)) % 3];
+    var L = ["rujukan", "kelas", "poin", "pembinaan"], i = L.indexOf(tabWali), n = L[(i + (e.key === "ArrowRight" ? 1 : L.length - 1)) % L.length];
     pilihTabWali(n); $("wt-" + n).focus();
   });
   var cek = function (v, teks) { return '<span class="rg-cek' + (v ? " on" : "") + '">' + teks + "</span>"; };
   function muatKelas() {
-    var a = $("kelas-isi"), b = $("poin-isi");
-    a.innerHTML = b.innerHTML = '<p class="muted">Memuat…</p>';
+    var a = $("kelas-isi"), b = $("poin-isi"), c = $("pembinaan-isi");
+    a.innerHTML = b.innerHTML = c.innerHTML = '<p class="muted">Memuat…</p>';
     return api("kelasSaya").then(function (d) {
-      if (!d.ok) { a.innerHTML = b.innerHTML = '<p class="form-status err">' + esc(d.error) + "</p>"; return; }
+      if (!d.ok) { a.innerHTML = b.innerHTML = c.innerHTML = '<p class="form-status err">' + esc(d.error) + "</p>"; return; }
       KELAS = d; gambarKelas();
-    }).catch(function (err) { if (err.message !== "auth") a.innerHTML = b.innerHTML = '<p class="form-status err">Gagal memuat. <button type="button" class="btn-mini" data-ulang-kelas="1">Coba lagi</button></p>'; });
+    }).catch(function (err) { if (err.message !== "auth") a.innerHTML = b.innerHTML = c.innerHTML = '<p class="form-status err">Gagal memuat. <button type="button" class="btn-mini" data-ulang-kelas="1">Coba lagi</button></p>'; });
   }
   function gambarKelas() {
     var d = KELAS, S = d.siswa, n = S.length;
@@ -224,8 +225,15 @@
       }).join("") + "</ul>" : '<div class="kosong"><strong>Belum ada poin pelanggaran.</strong><span>Poin tercatat saat guru BK menulis laporan kejadian dengan butir pelanggaran.</span></div>') +
       '<p class="rg-note">Poin dicatat guru BK lewat laporan kejadian, mengikuti daftar butir tata tertib sekolah. Uraian kejadian dan catatan tindak lanjut tidak ditampilkan. Bila ada catatan yang keliru, sampaikan ke guru BK.</p>' +
       '<div class="tombol-baris"><button type="button" class="btn-mini" data-ulang-kelas="1">Muat ulang</button></div></section>';
+    var PB = d.pembinaan || [], belum = PB.filter(function (x) { return x.status === "Belum dikumpulkan"; }).length;
+    var bd = $("badge-pembinaan"); bd.hidden = !belum; bd.textContent = belum;
+    $("pembinaan-isi").innerHTML = '<section class="rg-card" style="margin-top: 4px"><h3>Tugas pembinaan kelas ' + esc(d.kelas) + "</h3>" +
+      (PB.length ? '<ul class="daftar-ajuan">' + PB.map(function (x) { return J.kartuPembinaan(x, true); }).join("") + "</ul>"
+        : '<div class="kosong"><strong>Tidak ada tugas pembinaan.</strong><span>Bila guru BK memberi tugas pembinaan ke siswa kelas Anda, tugas dan tenggatnya tampil di sini.</span></div>') +
+      '<p class="rg-note">Undangan pengingat (H-1 pukul 07.00 dan saat tenggat) dikirim otomatis ke Google Calendar email akun portal Anda. Bila tidak muncul, pakai tombol "Tambahkan ke Google Calendar". Tolong ingatkan siswa agar tugas terkumpul tepat waktu; status diperbarui guru BK setelah tugas diterima.</p>' +
+      '<div class="tombol-baris"><button type="button" class="btn-mini" data-ulang-kelas="1">Muat ulang</button></div></section>';
   }
-  ["kelas-isi", "poin-isi"].forEach(function (id) {
+  ["kelas-isi", "poin-isi", "pembinaan-isi"].forEach(function (id) {
     $(id).addEventListener("click", function (e) { if (e.target.closest("[data-ulang-kelas]")) { KELAS = null; muatKelas(); } });
   });
 

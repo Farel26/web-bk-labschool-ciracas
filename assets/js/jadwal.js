@@ -61,5 +61,39 @@
       pesan("Pesan guru BK", d.balasan);
   }
 
-  window.BK_JADWAL = { esc: esc, tglPanjang: tglPanjang, teksStatus: teksStatus, langkah: langkah, kartuJadwal: kartuJadwal, pesan: pesan, kartuCek: kartuCek };
+  // Tautan "Tambahkan ke Google Calendar" (tanpa login ke web BK): pengingat tenggat tugas pembinaan.
+  function linkKalender(judul, iso, jam, detail) {
+    var p = String(iso || "").split("-"); if (p.length !== 3) return "";
+    var j = /^\d{2}:\d{2}$/.test(jam || "") ? jam : "14:00";
+    var akhir = j.replace(":", "") + "00", mulaiMenit = +j.slice(0, 2) * 60 + +j.slice(3) - 30;
+    if (mulaiMenit < 0) mulaiMenit = 0;
+    var mulai = ("0" + Math.floor(mulaiMenit / 60)).slice(-2) + ("0" + (mulaiMenit % 60)).slice(-2) + "00", tgl = p.join("");
+    return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(judul) +
+      "&dates=" + tgl + "T" + mulai + "/" + tgl + "T" + akhir + "&ctz=Asia/Jakarta&details=" + encodeURIComponent(detail || "") +
+      "&location=" + encodeURIComponent("Ruang BK SMP Labschool Ciracas");
+  }
+  function sisaHari(iso) {
+    var p = String(iso || "").split("-"); if (p.length !== 3) return null;
+    var a = new Date(); a.setHours(0, 0, 0, 0);
+    return Math.round((new Date(+p[0], +p[1] - 1, +p[2]) - a) / 864e5);
+  }
+  // Satu kartu tugas pembinaan untuk Portal Siswa (nama disembunyikan) dan Portal Wali Kelas.
+  function kartuPembinaan(x, untukWali) {
+    var sisa = sisaHari(x.tenggat), pill;
+    if (x.status === "Sudah dikumpulkan") pill = '<span class="pill pill-selesai">Sudah dikumpulkan</span>';
+    else if (x.terlambat) pill = '<span class="pill" style="background:#FFE3D6;color:#8A2B12">Lewat tenggat</span>';
+    else pill = '<span class="pill" style="background:#FDF1DA;color:#7A520C">' + (sisa === 0 ? "Tenggat hari ini" : sisa === 1 ? "Tenggat besok" : sisa + " hari lagi") + "</span>";
+    var judul = (untukWali ? "Tenggat tugas pembinaan: " + x.nama : "Kumpulkan tugas pembinaan") + " (BK)";
+    var detail = "Tugas pembinaan: " + x.tugas + (x.keterangan ? "\n" + x.keterangan : "") + "\nDikumpulkan ke guru BK SMP Labschool Ciracas." + (untukWali ? "\nSiswa: " + x.nama + " (" + x.kelas + ")" : "");
+    var link = x.status === "Belum dikumpulkan" && !x.terlambat ? linkKalender(judul, x.tenggat, x.jam, detail) : "";
+    return "<li><div class=\"ajuan-kepala\"><div><h3>" + esc(untukWali ? x.nama : x.tugas) + "</h3><p" + (x.terlambat ? ' style="color:#A1260D;font-weight:700"' : "") + ">" +
+      (x.status === "Sudah dikumpulkan" ? "Sudah dikumpulkan" + (x.dikumpulkan ? " " + esc(tglPanjang(x.dikumpulkan.slice(0, 10)) + (x.dikumpulkan.length > 10 ? " pukul " + x.dikumpulkan.slice(11, 16) : "")) : "") : (x.terlambat ? "Lewat tenggat " : "Kumpulkan sebelum ") + esc(tglPanjang(x.tenggat, true)) + (x.jam ? " pukul " + esc(x.jam) : "")) +
+      "</p></div>" + pill + "</div>" +
+      (untukWali ? '<p style="margin:0;font-size:15px;color:#3B4568">' + esc(x.tugas) + "</p>" : "") +
+      (x.keterangan ? '<p style="margin:0;font-size:14px;color:#3B4568">' + esc(x.keterangan) + "</p>" : "") +
+      (link ? '<div class="tombol-baris"><a class="btn-line" style="display:inline-flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;min-height:44px;padding-top:8px;padding-bottom:8px" href="' + esc(link) + '" target="_blank" rel="noopener">Tambahkan ke Google Calendar</a></div>' : "") + "</li>";
+  }
+
+  window.BK_JADWAL = { esc: esc, tglPanjang: tglPanjang, teksStatus: teksStatus, langkah: langkah, kartuJadwal: kartuJadwal, pesan: pesan, kartuCek: kartuCek,
+    linkKalender: linkKalender, kartuPembinaan: kartuPembinaan };
 })();
