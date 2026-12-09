@@ -47,6 +47,7 @@ Data disimpan di Google Sheet milik guru BK melalui Google Apps Script (`apps-sc
 | `assets/js/siswa.js`, `assets/js/wali.js` | Portal siswa dan portal wali kelas |
 | `assets/js/masuk.js` | Login dan aktivasi di halaman masuk; menyimpan sesi lalu membuka portal yang sesuai |
 | `assets/js/materi.js` | Daftar isi dan kartu refleksi acak di halaman materi |
+| `assets/js/panduan.js`, `assets/js/panduan-bk.js` | Tur panduan interaktif (tombol **?** di header). Isi langkah per halaman ada di `panduan-bk.js` |
 | `assets/img/` | Logo, ilustrasi, foto guru, galeri, QR code |
 | `apps-script/Code.gs` | Kode untuk Google Sheet (tidak dijalankan oleh GitHub) |
 
