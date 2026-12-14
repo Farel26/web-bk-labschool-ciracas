@@ -147,7 +147,7 @@
       else if (st === "Menunggu dicek") pill = '<span class="pill wait">Perlu dicek</span>';
       else if (st === "Perlu perbaikan") pill = '<span class="pill warn">' + (x.terlambat ? "Perbaikan lewat tenggat" : "Menunggu perbaikan") + "</span>";
       else if (x.terlambat) pill = '<span class="pill warn">Lewat tenggat</span>';
-      else pill = '<span class="pill wait">' + (sisa === 0 ? "Tenggat hari ini" : sisa === 1 ? "Tenggat besok" : sisa + " hari lagi") + "</span>";
+      else pill = '<span class="pill wait">' + (sisa < 0 ? "Lewat tenggat" : sisa === 0 ? "Tenggat hari ini" : sisa === 1 ? "Tenggat besok" : sisa + " hari lagi") + "</span>";
       var aksi = "";
       if (x.file) aksi += '<button type="button" class="btn-mini" data-lihat-pb="' + esc(x.id) + '">Lihat PDF</button>';
       if (st === "Menunggu dicek") aksi += tombol(x, "Sudah dikumpulkan", "Terima") + tombol(x, "Perlu perbaikan", "Minta perbaikan");

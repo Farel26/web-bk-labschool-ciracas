@@ -86,7 +86,7 @@
     else if (st === "Menunggu dicek") pill = P("#E4EBFF", "#1D3FAE", "Menunggu dicek");
     else if (st === "Perlu perbaikan") pill = P("#FFE3D6", "#8A2B12", "Perlu perbaikan");
     else if (x.terlambat) pill = P("#FFE3D6", "#8A2B12", "Lewat tenggat");
-    else pill = P("#FDF1DA", "#7A520C", sisa === 0 ? "Tenggat hari ini" : sisa === 1 ? "Tenggat besok" : sisa + " hari lagi");
+    else pill = P("#FDF1DA", "#7A520C", sisa < 0 ? "Lewat tenggat" : sisa === 0 ? "Tenggat hari ini" : sisa === 1 ? "Tenggat besok" : sisa + " hari lagi");
     var tenggat = esc(tglPanjang(x.tenggat, true)) + (x.jam ? " pukul " + esc(x.jam) : "");
     var sub = st === "Sudah dikumpulkan" ? "Diterima guru BK" + (x.dikumpulkan ? " · dikumpulkan " + esc(jamWaktu(x.dikumpulkan)) : "")
       : (x.terlambat ? "Lewat tenggat " : "Tenggat ") + tenggat;
