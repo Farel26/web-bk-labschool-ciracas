@@ -63,6 +63,7 @@
 
   /* ---------- Tampilan umum ---------- */
   // Butir pelanggaran dan poinnya (tab KatalogPoin di Sheet) untuk formulir Laporan kejadian.
+  var KATALOG = {};
   function muatKatalogPoin() {
     var sel = $("k-poin");
     if (sel.options.length > 1) return;
@@ -70,12 +71,27 @@
       if (!d.ok || sel.options.length > 1) return;
       var grup = {};
       d.items.forEach(function (x) {
-        var g = grup[x.kelompok] || (grup[x.kelompok] = document.createElement("optgroup"));
-        if (!g.label) { g.label = x.kelompok || "Lainnya"; sel.appendChild(g); }
-        var o = document.createElement("option"); o.value = x.kode; o.textContent = x.kode + " · " + x.nama + " (" + x.poin + " poin)"; g.appendChild(o);
+        KATALOG[x.kode] = x;
+        var label = (x.aspek ? x.aspek + " · " : "") + (x.kelompok || "Lainnya");
+        var g = grup[label] || (grup[label] = document.createElement("optgroup"));
+        if (!g.label) { g.label = label; sel.appendChild(g); }
+        var nama = x.nama.length > 90 ? x.nama.slice(0, 88).replace(/\s+\S*$/, "") + "…" : x.nama;
+        var o = document.createElement("option"); o.value = x.kode;
+        o.textContent = x.kode + " · " + nama + " (" + x.poin + " poin" + (x.kategori ? ", " + x.kategori : "") + ")";
+        o.title = x.nama; g.appendChild(o);
       });
     }).catch(function () {});
   }
+  function infoButirPoin() {
+    var x = KATALOG[$("k-poin").value], box = $("k-poin-info");
+    if (!x) { box.hidden = true; box.innerHTML = ""; return; }
+    box.innerHTML = "<strong>" + esc(x.kode) + " · " + x.poin + " poin" + (x.kategori ? " · " + esc(x.kategori) : "") + "</strong><br>" + esc(x.nama) +
+      (x.sanksi ? "<br><strong>Bentuk sanksi:</strong> " + esc(x.sanksi) : "") +
+      (x.tindak ? "<br><strong>Pembinaan/tindak lanjut:</strong> " + esc(x.tindak) : "") +
+      (x.keterangan ? "<br><strong>Keterangan:</strong> " + esc(x.keterangan) : "");
+    box.hidden = false;
+  }
+  $("k-poin").addEventListener("change", infoButirPoin);
 
   function tampilDashboard() {
     $("panel-login").hidden = true;
@@ -519,7 +535,7 @@
       deskripsi: $("k-deskripsi").value, tindakLanjut: $("k-tindak").value, status: $("k-status").value, pantau: $("k-pantau").value, kodePoin: $("k-poin").value } })
       .then(function (d) {
         if (!d.ok) { status(st, d.error || "Gagal menyimpan.", "err"); return; }
-        f.reset(); $("k-tanggal").value = hariIni(); dimuat.statistik = false;
+        f.reset(); infoButirPoin(); $("k-tanggal").value = hariIni(); dimuat.statistik = false;
         status(st, "Tersimpan dengan nomor " + d.id + ".", "ok");
         return lampirkan(d.id, lampiran, st);
       })

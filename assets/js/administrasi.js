@@ -28,11 +28,12 @@
   function vPoin() {
     var d = data.poin;
     var pil = '<div class="field ak-noprint" style="max-width: 220px"><label for="ad-kelas">Kelas</label><select id="ad-kelas"><option value="">Semua kelas</option>' + d.kelas.map(function (k) { return "<option" + (k === kelasPoin ? " selected" : "") + ">" + esc(k) + "</option>"; }).join("") + "</select></div>";
-    return kartu("Rekap poin pelanggaran", pil + tbl(["No", "Nama", "Kelas", "#Jumlah catatan", "#Total poin", "Rincian"], d.items.map(function (x, i) {
-      return "<tr><td>" + (i + 1) + "</td><td>" + esc(x.nama) + "</td><td>" + esc(x.kelas) + "</td>" + num(x.catatan.length) + num("<strong>" + x.total + "</strong>") + "<td><details><summary style=\"cursor: pointer; color: #1D3FAE; font-weight: 700\">Lihat</summary>" +
+    return kartu("Rekap poin pelanggaran", pil + tbl(["No", "Nama", "Kelas", "#Jumlah catatan", "#Total poin", "#Sisa poin", "Tahap", "Rincian"], d.items.map(function (x, i) {
+      var sisa = x.sisa == null ? "" : x.sisa, tahap = x.tahap ? '<strong style="color: #A1260D">' + esc(x.tahap) + "</strong>" : '<span class="muted">Belum ada</span>';
+      return "<tr><td>" + (i + 1) + "</td><td>" + esc(x.nama) + "</td><td>" + esc(x.kelas) + "</td>" + num(x.catatan.length) + num("<strong>" + x.total + "</strong>") + num(sisa) + "<td>" + tahap + "</td><td><details><summary style=\"cursor: pointer; color: #1D3FAE; font-weight: 700\">Lihat</summary>" +
         x.catatan.map(function (c) { return '<p style="margin: 8px 0 0; font-size: 14px; line-height: 1.5">' + esc(c.tanggal) + " · <strong>" + c.poin + " poin</strong> · " + esc(c.kode) + '<br><span class="muted">' + esc(c.id) + " · " + esc(c.uraian) + "</span></p>"; }).join("") + "</details></td></tr>";
     }), "Belum ada laporan kejadian yang diberi poin" + (kelasPoin ? " di kelas ini." : ".")) +
-      '<p class="ak-catatan">Poin berasal dari menu Laporan kejadian di dashboard: saat menulis laporan, pilih “Butir pelanggaran dan poin”. Jadi tidak ada pencatatan ganda. Daftar butir dan besar poinnya ada di tab <strong>KatalogPoin</strong> pada Sheet. Isi awalnya diambil dari contoh di Excel BK ALMaS, bukan tata tertib SMP Labschool Ciracas, jadi sesuaikan dulu sebelum dipakai. Batas poin untuk panggilan orang tua atau sanksi juga mengikuti tata tertib sekolah, karena itu tidak saya tetapkan di sini.</p>');
+      '<p class="ak-catatan">Poin berasal dari menu Laporan kejadian di dashboard: saat menulis laporan, pilih “Butir pelanggaran dan poin”. Jadi tidak ada pencatatan ganda. Daftar 86 butir dan poinnya ada di tab <strong>KatalogPoin</strong> pada Sheet, sesuai Lampiran Jenis Pelanggaran, Bentuk Sanksi, Kategori &amp; Poin SMP Labschool Ciracas. Setiap siswa punya kuota ' + (d.kuota || 100) + ' poin; tahap dihitung dari sisa poin: ' + (d.tahap || []).slice().reverse().map(function (t) { return "sisa " + t[0] + " → " + esc(t[1]); }).join("; ") + '. Hitungan memakai semua laporan yang tercatat.</p>');
   }
 
   function vMutasi() {
