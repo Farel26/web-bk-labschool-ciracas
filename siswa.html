@@ -100,7 +100,7 @@
             <div class="dukungan" id="ci-dukungan" hidden>
               <strong>Terima kasih sudah jujur tentang perasaanmu.</strong>
               <span>Hari yang berat itu nyata, dan kamu nggak harus menghadapinya sendirian. Guru BK bisa melihat check-in ini dan siap mendengarkan kapan pun kamu mau cerita.</span>
-              <div class="tombol-baris"><button type="button" class="btn-line" data-ke="chat">Kirim pesan ke guru BK</button><a class="btn-line" href="#form-ajuan" style="display: inline-flex; align-items: center; text-decoration: none">Ajukan konseling</a></div>
+              <div class="tombol-baris"><button type="button" class="btn-line" data-ke="chat">WhatsApp guru BK</button><a class="btn-line" href="#form-ajuan" style="display: inline-flex; align-items: center; text-decoration: none">Ajukan konseling</a></div>
               <span style="font-size: 14px">Kalau kamu merasa tidak aman atau ingin menyakiti diri sendiri, jangan menunggu: datang ke ruang BK sekarang, beri tahu orang dewasa di dekatmu, atau hubungi SAPA 129 (WA 08111-129-129), layanan kesehatan jiwa 119 ext. 8, atau 112.</span>
             </div>
             <div id="ci-riwayat" hidden>
@@ -179,18 +179,15 @@
         </div>
 
         <div class="portal-kolom">
-          <section class="card-form chat" id="sek-chat" style="padding: 24px; gap: 12px" aria-labelledby="h-chat">
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
-              <h2 class="dash-h" id="h-chat" style="font-size: 19px">Chat dengan guru BK <span class="badge" id="chat-badge" hidden></span></h2>
+          <section class="card-form" id="sek-chat" style="padding: 24px; gap: 12px" aria-labelledby="h-chat">
+            <h2 class="dash-h" id="h-chat" style="font-size: 19px">Hubungi guru BK</h2>
+            <p class="muted" style="margin: 0; font-size: 14px">Pilih guru BK. WhatsApp terbuka dengan pesan pembuka berisi nama dan kelasmu; tambahkan ceritamu sebelum mengirim.</p>
+            <div style="display: flex; flex-direction: column; gap: 10px">
+              <a class="btn-line wa-guru" data-wa="6281381057408" data-sapa="Bu Nurul" href="https://wa.me/6281381057408" target="_blank" rel="noopener" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; text-decoration: none; min-height: 48px; padding: 8px 16px; border-color: #B9DFC9; background: #E6F4EC; color: #17603B"><span style="display: inline-flex; align-items: center; gap: 8px; font-weight: 700"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>Bu Nurul Wafa</span><span style="font-size: 13px; font-weight: 600">WhatsApp</span></a>
+              <a class="btn-line wa-guru" data-wa="62895336711972" data-sapa="Pak Farel" href="https://wa.me/62895336711972" target="_blank" rel="noopener" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; text-decoration: none; min-height: 48px; padding: 8px 16px; border-color: #B9DFC9; background: #E6F4EC; color: #17603B"><span style="display: inline-flex; align-items: center; gap: 8px; font-weight: 700"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>Pak Farel</span><span style="font-size: 13px; font-weight: 600">WhatsApp</span></a>
+              <a class="btn-line wa-guru" data-wa="62895404660333" data-sapa="Bu Asmaa" href="https://wa.me/62895404660333" target="_blank" rel="noopener" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; text-decoration: none; min-height: 48px; padding: 8px 16px; border-color: #B9DFC9; background: #E6F4EC; color: #17603B"><span style="display: inline-flex; align-items: center; gap: 8px; font-weight: 700"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>Bu Asmaa</span><span style="font-size: 13px; font-weight: 600">WhatsApp</span></a>
             </div>
-            <div class="chat-isi" id="chat-isi" aria-live="polite" tabindex="0" aria-label="Percakapan dengan guru BK"></div>
-            <form id="form-chat" class="chat-kirim" novalidate>
-              <label for="chat-teks" class="sr-only">Tulis pesan</label>
-              <textarea id="chat-teks" rows="2" maxlength="1000" placeholder="Tulis pesanmu…"></textarea>
-              <button type="submit" class="btn-solid">Kirim</button>
-            </form>
-            <p class="form-status" id="chat-status" role="status" aria-live="polite"></p>
-            <p class="muted" style="margin: 0; font-size: 13px">Guru BK membalas di jam sekolah. Pesan diperbarui otomatis selama halaman ini terbuka. Chat ini mengikuti <a href="#form-ajuan">kesepakatan konseling</a>, termasuk batas kerahasiaannya, dan bukan layanan darurat.</p>
+            <p class="muted" style="margin: 0; font-size: 13px">Guru BK membalas di jam sekolah. Lebih nyaman bertemu langsung? <a href="#form-ajuan">Ajukan konseling</a>. Untuk keadaan darurat, datang ke ruang BK atau hubungi orang dewasa di dekatmu, SAPA 129, atau 112.</p>
           </section>
 
           <section class="card-form pomodoro" style="padding: 24px" aria-labelledby="h-fokus">
@@ -250,8 +247,8 @@
 
 <script src="assets/js/config.js?v=20261109a"></script>
 <script src="assets/js/jadwal.js?v=20261208b"></script>
-<script src="assets/js/siswa.js?v=20261208b"></script>
+<script src="assets/js/siswa.js?v=20261214a"></script>
 <script src="assets/js/panduan.js?v=20261209a" defer></script>
-<script src="assets/js/panduan-bk.js?v=20261209a" defer></script>
+<script src="assets/js/panduan-bk.js?v=20261214a" defer></script>
 </body>
 </html>

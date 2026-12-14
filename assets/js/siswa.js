@@ -105,6 +105,7 @@
     $("panel-masuk").hidden = true; $("panel-portal").hidden = false;
     $("nama-siswa").textContent = (sesi.nama || "").split(" ")[0];
     $("kelas-siswa").textContent = sesi.nama + " · Kelas " + sesi.kelas;
+    isiLinkWa();
     if (baru) status($("ajuan-status"), "Akunmu sudah aktif. Selamat datang!", "ok");
     muatRingkasan();
   }
@@ -112,8 +113,8 @@
   function keluar(pesan) {
     if (sesi && sesi.token && !pesan) api("logout").catch(function () {});
     simpanSesi(null);
-    pmBerhenti(); chatBerhenti();
-    $("chat-isi").innerHTML = ""; $("daftar-hasil").innerHTML = ""; $("daftar-formulir").innerHTML = ""; $("sek-formulir").hidden = true; $("daftar-pembinaan").innerHTML = ""; $("sek-pembinaan").hidden = true;
+    pmBerhenti();
+    $("daftar-hasil").innerHTML = ""; $("daftar-formulir").innerHTML = ""; $("sek-formulir").hidden = true; $("daftar-pembinaan").innerHTML = ""; $("sek-pembinaan").hidden = true;
     $("panel-portal").hidden = true; $("panel-masuk").hidden = false;
     $("form-masuk").reset(); $("daftar-ajuan").innerHTML = ""; $("target-list").innerHTML = ""; $("daftar-tes").innerHTML = "";
     pilihMode("masuk");
@@ -136,8 +137,6 @@
       });
       gambarAjuan(d.pengajuan); gambarTarget(); gambarTes(d.tes);
       gambarCheckin(d.checkin, d.hariIni, d.perasaan); gambarFormulir(d.formulir || []); gambarHasil(d.hasil || []); gambarPembinaan(d.pembinaan || []);
-      setBadgeChat(d.chatBaru || 0);
-      if (!chat.mulai) chatMulai();
     }).catch(function (err) { if (err.message !== "auth") box.innerHTML = '<p class="muted">Gagal memuat. Coba lagi.</p>'; });
   }
   $("btn-muat").addEventListener("click", muatRingkasan);
@@ -292,7 +291,7 @@
     }).catch(function (err) { if (err.message !== "auth") status(st, "Belum tersimpan karena koneksi. Coba lagi.", "err"); }).finally(function () { sibuk(btn, false); });
   });
   $("ci-dukungan").addEventListener("click", function (e) {
-    if (e.target.closest("[data-ke=chat]")) { $("sek-chat").scrollIntoView({ behavior: "smooth", block: "start" }); $("chat-teks").focus({ preventScroll: true }); }
+    if (e.target.closest("[data-ke=chat]")) { $("sek-chat").scrollIntoView({ behavior: "smooth", block: "start" }); var w = document.querySelector("a.wa-guru"); if (w) w.focus({ preventScroll: true }); }
   });
 
   /* ---------- Tugas pembinaan (pengingat tenggat) ---------- */
@@ -378,62 +377,14 @@
     }).catch(function (err) { if (w) w.close(); if (err.message !== "auth") label.textContent = "Gagal, coba lagi"; });
   });
 
-  /* ---------- Chat dengan guru BK ---------- */
-  var chat = { mulai: false, sejak: 0, timer: null, pesan: [], pertama: false, terlihat: false };
-  function setBadgeChat(n) { var b = $("chat-badge"); b.hidden = !n; b.textContent = n; b.setAttribute("aria-label", n + " pesan baru"); }
-  function jamPesan(ms) {
-    var d = new Date(ms), t = ("0" + d.getHours()).slice(-2) + "." + ("0" + d.getMinutes()).slice(-2);
-    return d.toDateString() === new Date().toDateString() ? t : d.getDate() + "/" + (d.getMonth() + 1) + " " + t;
+  /* ---------- Hubungi guru BK lewat WhatsApp (pengganti chat di portal) ---------- */
+  function isiLinkWa() {
+    if (!sesi) return;
+    document.querySelectorAll("a.wa-guru").forEach(function (a) {
+      var teks = "Assalamu'alaikum " + a.dataset.sapa + ", saya " + (sesi.nama || "") + " kelas " + (sesi.kelas || "") + ". Saya ingin ";
+      a.href = "https://wa.me/" + a.dataset.wa + "?text=" + encodeURIComponent(teks);
+    });
   }
-  function gambarChat() {
-    var box = $("chat-isi"), bawah = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
-    box.innerHTML = chat.pesan.length ? chat.pesan.map(function (m) {
-      var aku = m.dari === "Siswa";
-      return '<div class="gelembung' + (aku ? " aku" : "") + '"><p>' + esc(m.isi) + "</p><span>" + (aku ? "" : esc(m.pengirim) + " · ") + jamPesan(m.waktu) + "</span></div>";
-    }).join("") : '<p class="muted chat-kosong">Belum ada pesan. Sapa guru BK kapan saja, misalnya "Bu/Pak, aku mau cerita."</p>';
-    if (bawah || chat.pertama) { box.scrollTop = box.scrollHeight; chat.pertama = false; }
-  }
-  function chatTarik() {
-    if (!sesi || !sesi.token) return Promise.resolve();
-    return api("chatAmbil", { sejak: chat.sejak }).then(function (d) {
-      if (!d.ok) return;
-      if (d.pesan.length) {
-        var ada = {}; chat.pesan.forEach(function (m) { ada[m.id] = 1; });
-        d.pesan.forEach(function (m) { if (!ada[m.id]) chat.pesan.push(m); });
-        chat.sejak = chat.pesan[chat.pesan.length - 1].waktu;
-        gambarChat();
-      }
-      setBadgeChat(0);
-    }).catch(function () {});
-  }
-  function chatJadwal() {
-    clearTimeout(chat.timer);
-    // Cepat (15 detik) hanya bila kotak chat terlihat di layar; selain itu 60 detik, agar kuota Apps Script hemat.
-    chat.timer = setTimeout(function () { if (!chat.mulai) return; (document.hidden ? Promise.resolve() : chatTarik()).then(chatJadwal); }, chat.terlihat ? 15000 : 60000);
-  }
-  if ("IntersectionObserver" in window) {
-    new IntersectionObserver(function (en) {
-      var dulu = chat.terlihat; chat.terlihat = en[0].isIntersecting;
-      if (chat.terlihat && !dulu && chat.mulai) { chatTarik(); chatJadwal(); }
-    }).observe($("sek-chat"));
-  } else chat.terlihat = true;
-  function chatMulai() { chat.mulai = true; chat.pertama = true; chat.pesan = []; chat.sejak = 0; gambarChat(); chatTarik().then(chatJadwal); }
-  function chatBerhenti() { clearTimeout(chat.timer); chat.mulai = false; chat.pesan = []; chat.sejak = 0; }
-  document.addEventListener("visibilitychange", function () { if (!document.hidden && chat.mulai) chatTarik(); });
-  $("form-chat").addEventListener("submit", function (e) {
-    e.preventDefault();
-    var isi = $("chat-teks").value.trim(), st = $("chat-status"), btn = this.querySelector("button[type=submit]");
-    if (!isi) { $("chat-teks").focus(); return; }
-    sibuk(btn, true, "…"); status(st, "");
-    api("chatKirim", { isi: isi }).then(function (d) {
-      if (!d.ok) { status(st, d.error, "err"); return; }
-      $("chat-teks").value = "";
-      return chatTarik();
-    }).catch(function (err) { if (err.message !== "auth") status(st, "Belum terkirim karena koneksi. Coba lagi.", "err"); }).finally(function () { sibuk(btn, false); });
-  });
-  $("chat-teks").addEventListener("keydown", function (e) {
-    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("form-chat").requestSubmit(); }
-  });
 
   /* ---------- Waktu fokus (Pomodoro), hanya di browser ---------- */
   var FASE = { fokus: [25 * 60, "Fokus 25 menit"], istirahat: [5 * 60, "Istirahat 5 menit"], panjang: [15 * 60, "Istirahat panjang 15 menit"] };

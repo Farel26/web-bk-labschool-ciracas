@@ -11,10 +11,10 @@ Isinya: konsultasi, lapor perundungan, janji temu orang tua, materi BK kelas 7, 
 | Pengguna | Halaman | Yang bisa dilakukan |
 |---|---|---|
 | Siswa (tanpa akun) | Beranda, `lapor.html`, `cek.html`, `materi.html`, `tes-minat.html` | Mengajukan konseling, lapor perundungan, cek balasan dengan kode, membaca materi, tes minat |
-| Siswa (dengan akun) | `siswa.html` | Check-in perasaan, pengajuan dan jadwal konseling (termasuk sesi daring), chat dengan guru BK, formulir, target belajar, waktu fokus, hasil tes |
+| Siswa (dengan akun) | `siswa.html` | Check-in perasaan, pengajuan dan jadwal konseling (termasuk sesi daring), tombol WhatsApp guru BK, formulir, target belajar, waktu fokus, hasil tes |
 | Wali kelas | `wali.html` | Merujuk siswa ke guru BK dan memantau statusnya (tanpa melihat isi konseling) |
 | Orang tua | `janji-orang-tua.html` | Meminta janji temu dengan guru BK |
-| Guru BK | `guru.html` | Kotak masuk, chat, check-in emosi, pemantauan kasus, jurnal harian, hasil psikotes, formulir, akun, surat, statistik |
+| Guru BK | `guru.html` | Kotak masuk, check-in emosi, pemantauan kasus, jurnal harian, hasil psikotes, formulir, akun, surat, statistik |
 
 Data disimpan di Google Sheet milik guru BK melalui Google Apps Script (`apps-script/Code.gs`). Repo ini hanya berisi tampilan web.
 
@@ -28,14 +28,14 @@ Data disimpan di Google Sheet milik guru BK melalui Google Apps Script (`apps-sc
 | `lapor.html` | Lapor perundungan (boleh anonim, dapat kode) |
 | `masuk.html` | Halaman masuk gabungan: pilih peran Siswa (masuk atau aktivasi akun), Guru BK, atau Wali kelas, lalu langsung dibawa ke portalnya |
 | `cek.html` | Cek balasan dan jadwal konseling dengan kode |
-| `siswa.html` | Portal siswa: aktivasi akun (nama + kelas + NIS cocok dengan DataSiswa), check-in perasaan, pengajuan konseling dan jadwalnya, chat, formulir, target belajar, waktu fokus, hasil tes |
+| `siswa.html` | Portal siswa: aktivasi akun (nama + kelas + NIS cocok dengan DataSiswa), check-in perasaan, pengajuan konseling dan jadwalnya, tombol WhatsApp guru BK, formulir, target belajar, waktu fokus, hasil tes |
 | `materi.html` | Materi BK kelas 7 dari Buku BK (6 bab + kartu refleksi), dibuat dari draf buku |
 | `wali.html` | Portal wali kelas: kirim rujukan siswa, pantau status, jadwal, dan tanggapan guru BK (tanpa catatan konseling) |
 | `tes-minat.html` | Tes minat karier RIASEC (persetujuan, identitas, 42 pernyataan, halaman hasil bergambar) |
 | `survei.html` | Survei kepuasan layanan |
 | `kaldik.html` | Kalender pendidikan, otomatis dari file kaldik resmi |
 | `psb.html` | Informasi Penerimaan Siswa Baru (PSB), otomatis dari tab **Info_PSB** |
-| `guru.html` | Dashboard tertutup guru BK (login): kotak masuk (termasuk rujukan wali kelas, penjadwalan sesi, dan disposisi), chat siswa, check-in emosi, pemantauan + evaluasi sesi, jurnal harian, hasil psikotes, formulir siswa, profil siswa, laporan, surat, arsip scan, statistik, akun wali kelas & siswa |
+| `guru.html` | Dashboard tertutup guru BK (login): kotak masuk (termasuk rujukan wali kelas, penjadwalan sesi, dan disposisi), check-in emosi, pemantauan + evaluasi sesi, jurnal harian, hasil psikotes, formulir siswa, profil siswa, laporan, surat, arsip scan, statistik, akun wali kelas & siswa |
 | `privasi.html` | Kebijakan privasi |
 | `arsip.html`, `arsip-*.html` | Arsip kegiatan (tujuan, hasil, evaluasi, dokumentasi) |
 | `assets/css/style.css` | Tampilan |
@@ -144,7 +144,7 @@ Tab baru (dibuat otomatis seperti di atas): **CheckinEmosi**, **PesanChat**, **H
 - **Formulir siswa:** bagikan tautan Google Form per sasaran (semua, kelas 7/8/9, atau kelas tertentu). Hitungan "sudah mengisi" berasal dari centang siswa di portal, bukan dari Google Form.
 - **Materi:** `materi.html` berisi 6 bab dari draf Buku BK Kelas 7 dan 41 kartu refleksi (tombol "Ambil kartu acak"). Bagian draf yang masih kosong ("[Isi: ...]") tidak dimasukkan. Bila buku diperbarui, minta dibuatkan ulang halamannya.
 
-Batas pemakaian Apps Script: semua permintaan web memakai kuota akun Google pemilik sheet, dan Apps Script hanya melayani sekitar 30 permintaan bersamaan. Portal siswa menanyakan pesan baru tiap 15 detik hanya saat kotak chat terlihat di layar (selain itu tiap 60 detik, dan berhenti saat tab disembunyikan). Bila satu kelas membuka portal bersamaan di lab komputer dan ada galat, naikkan jeda di `siswa.js` (`15000` dan `60000`).
+Batas pemakaian Apps Script: semua permintaan web memakai kuota akun Google pemilik sheet, dan Apps Script hanya melayani sekitar 30 permintaan bersamaan. Chat di portal ditutup sejak 14 Desember 2026 (diganti tombol WhatsApp guru BK), jadi portal siswa tidak lagi menanyakan pesan baru secara berkala.
 
 ### Tahap 3: izin orang tua, intake, sesi daring, disposisi (8 November 2026)
 

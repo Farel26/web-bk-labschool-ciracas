@@ -63,7 +63,6 @@
           <button type="button" class="dash-tab" role="tab" id="t-akun" data-tab="akun" aria-controls="tab-akun" aria-selected="false" tabindex="-1">Akun dan password</button>
           <span class="rg-grp" role="presentation">Layanan</span>
           <button type="button" class="dash-tab" role="tab" id="t-inbox" data-tab="inbox" aria-controls="tab-inbox" aria-selected="false" tabindex="-1">Kotak masuk <span class="badge" id="badge-inbox" hidden></span></button>
-          <button type="button" class="dash-tab" role="tab" id="t-chat" data-tab="chat" aria-controls="tab-chat" aria-selected="false" tabindex="-1">Chat siswa <span class="badge" id="badge-chat" hidden></span></button>
           <button type="button" class="dash-tab" role="tab" id="t-checkin" data-tab="checkin" aria-controls="tab-checkin" aria-selected="false" tabindex="-1">Check-in emosi <span class="badge" id="badge-checkin" hidden></span></button>
           <button type="button" class="dash-tab" role="tab" id="t-pantau" data-tab="pantau" aria-controls="tab-pantau" aria-selected="false" tabindex="-1">Pemantauan <span class="badge" id="badge-pantau" hidden></span></button>
           <button type="button" class="dash-tab" role="tab" id="t-pembinaan" data-tab="pembinaan" aria-controls="tab-pembinaan" aria-selected="false" tabindex="-1">Tugas pembinaan <span class="badge" id="badge-pembinaan" hidden></span></button>
@@ -142,25 +141,6 @@
         <div id="inbox-list" aria-live="polite"></div>
         <datalist id="dl-jam"><option value="Istirahat pertama"><option value="Istirahat kedua"><option value="1 jam setelah pulang sekolah"></datalist>
         <datalist id="dl-tempat"><option value="Ruang BK lantai 1 (samping lobi)"><option value="Ruang BK lantai 7 (sebelah ruang TU)"></datalist>
-      </div>
-
-      <!-- Chat siswa -->
-      <div id="tab-chat" class="dash-panel" role="tabpanel" aria-labelledby="t-chat" hidden>
-        <div class="rg-head"><span class="eyebrow">Layanan</span><h2>Chat siswa</h2></div>
-        <p class="muted" style="margin: 0 0 14px">Pesan dari siswa yang memakai Portal Siswa. Daftar diperbarui otomatis selama menu ini terbuka. Siswa melihat nama guru yang membalas.</p>
-        <div class="chat-guru">
-          <div class="chat-daftar" id="chat-daftar" aria-live="polite"></div>
-          <section class="chat-ruang" id="chat-ruang" aria-labelledby="chat-judul">
-            <div class="chat-kepala"><button type="button" class="btn-mini" id="chat-kembali">← Daftar</button><h2 class="dash-h" id="chat-judul" style="font-size: 18px">Pilih percakapan</h2></div>
-            <div class="chat-isi" id="chat-isi-guru" tabindex="0" aria-label="Isi percakapan"></div>
-            <form id="form-chat-guru" class="chat-kirim" novalidate>
-              <label for="chat-teks-guru" class="sr-only">Tulis balasan</label>
-              <textarea id="chat-teks-guru" rows="2" maxlength="1000" placeholder="Tulis balasan…" disabled></textarea>
-              <button type="submit" class="btn-solid" disabled>Kirim</button>
-            </form>
-            <p class="form-status" id="chat-guru-status" role="status" aria-live="polite"></p>
-          </section>
-        </div>
       </div>
 
       <!-- Check-in emosi -->
@@ -546,12 +526,12 @@
 <script src="assets/js/config.js?v=20261109a"></script>
 <script src="assets/js/main.js?v=20261109a"></script>
 <script src="assets/js/angket-data.js?v=20261117b"></script>
-<script src="assets/js/ruang-guru.js?v=20261214a"></script>
+<script src="assets/js/ruang-guru.js?v=20261214b"></script>
 <script src="assets/js/hasil-angket.js?v=20261117b"></script>
 <script src="assets/js/administrasi.js?v=20261214a"></script>
 <script src="assets/js/pembinaan.js?v=20261208b"></script>
-<script src="assets/js/guru.js?v=20261214a"></script>
+<script src="assets/js/guru.js?v=20261214b"></script>
 <script src="assets/js/panduan.js?v=20261209a" defer></script>
-<script src="assets/js/panduan-bk.js?v=20261209a" defer></script>
+<script src="assets/js/panduan-bk.js?v=20261214a" defer></script>
 </body>
 </html>

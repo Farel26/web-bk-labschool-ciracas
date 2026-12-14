@@ -17,7 +17,7 @@
       { el: "#ruang-bk", judul: "Waktu, lokasi, dan kerahasiaan", teks: "Lihat kapan ruang BK buka dan bagaimana asas kerahasiaan dijalankan." },
       { el: "#materi", judul: "Materi dan tes", teks: "Baca bekal masa SMP dari Buku BK Kelas 7 dan coba Tes Minat Karier untuk lebih mengenal dirimu." },
       { el: "#lapor", judul: "Lapor perundungan", teks: "Mengalami atau melihat perundungan? Laporkan di sini, boleh tanpa nama. Laporan langsung diterima guru BK." },
-      { el: function () { return hp() ? q("#menu-btn") : q('#nav-utama a[href="masuk.html"]'); }, judul: "Masuk ke portal", teks: "Siswa, wali kelas, dan guru BK masuk lewat tombol Masuk. Di portal siswa ada check-in perasaan, chat dengan guru BK, dan jadwal konseling." }
+      { el: function () { return hp() ? q("#menu-btn") : q('#nav-utama a[href="masuk.html"]'); }, judul: "Masuk ke portal", teks: "Siswa, wali kelas, dan guru BK masuk lewat tombol Masuk. Di portal siswa ada check-in perasaan, tombol WhatsApp guru BK, dan jadwal konseling." }
     ],
     masuk: [
       { el: '[role="tablist"], #t-siswa', judul: "Pilih peranmu", teks: "Pilih Siswa, Guru BK, atau Wali kelas. Formulir di bawahnya berganti sesuai peran." },
@@ -31,7 +31,7 @@
     "siswa-portal": [
       { el: "#form-checkin", judul: "Check-in perasaan", teks: "Pilih ekspresi yang paling menggambarkan perasaanmu hari ini. Guru BK melihatnya untuk tahu siapa yang mungkin butuh ditemani." },
       { el: sek("h-ajuan"), judul: "Pengajuan konselingku", teks: "Ajukan konseling dan pantau statusnya di sini, termasuk jadwal dan tautan sesi daring bila ada." },
-      { el: "#sek-chat", judul: "Chat dengan guru BK", teks: "Kirim pesan langsung ke guru BK. Balasan muncul di sini juga." },
+      { el: "#sek-chat", judul: "Hubungi guru BK", teks: "Pilih guru BK untuk membuka WhatsApp dengan pesan pembuka berisi nama dan kelasmu." },
       { el: sek("h-target"), judul: "Target belajar", teks: "Tulis target belajarmu dan centang kalau sudah tercapai." },
       { el: sek("h-fokus"), judul: "Waktu fokus", teks: "Pakai pengatur waktu ini untuk belajar fokus dengan jeda istirahat." },
       { el: sek("h-tes"), judul: "Tes dan hasilku", teks: "Hasil tes minat dan psikotes yang sudah dibagikan guru BK bisa kamu lihat di sini." }
@@ -51,7 +51,6 @@
     "guru-portal": [
       { el: ".rg-nav", judul: "Menu Ruang Guru BK", teks: "Semua pekerjaan BK ada di menu ini. Angka merah menandai hal yang menunggu tindak lanjut." },
       { el: "#t-inbox", judul: "Kotak masuk", teks: "Pengajuan konseling, laporan perundungan, janji orang tua, dan rujukan wali kelas masuk ke sini. Jadwalkan sesi dan buat disposisi dari sini." },
-      { el: "#t-chat", judul: "Chat siswa", teks: "Balas pesan siswa dari portal mereka." },
       { el: "#t-checkin", judul: "Check-in emosi", teks: "Pantau perasaan siswa per kelas dan temukan yang mungkin perlu ditemani lebih dulu." },
       { el: "#t-pantau", judul: "Pemantauan kasus", teks: "Ikuti perkembangan kasus dan catat evaluasi setiap sesi." },
       { el: "#t-jurnal", judul: "Jurnal harian", teks: "Catat kegiatan harian guru BK dan cetak jurnal untuk laporan." },

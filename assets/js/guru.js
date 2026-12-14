@@ -107,7 +107,7 @@
     pilihTab(awal && document.getElementById("tab-" + awal) && document.getElementById("t-" + awal) ? awal : "dasbor");
     muatNamaSiswa();
     muatPantau(true);
-    muatChatDaftar(true); muatCheckin(true);
+    muatCheckin(true);
   }
 
   function keluar(pesan) {
@@ -119,7 +119,7 @@
     $("inbox-list").innerHTML = ""; $("profil-hasil").innerHTML = ""; $("statistik-isi").innerHTML = "";
     $("jurnal-list").innerHTML = ""; $("wali-list").innerHTML = ""; $("akun-siswa-list").innerHTML = "";
     $("wali-sandi").hidden = true; $("siswa-sandi").hidden = true; dimuat = {};
-    chatGuruBerhenti(); cg.akun = ""; $("chat-isi-guru").innerHTML = ""; $("chat-daftar").innerHTML = "";
+
     $("checkin-list").innerHTML = ""; $("hasil-list").innerHTML = ""; $("formulir-list").innerHTML = "";
     (window.BK_PANEL_RESET || []).forEach(function (f) { try { f(); } catch (e) {} });
     status($("login-status"), pesan || "", pesan ? "err" : "");
@@ -139,7 +139,6 @@
     if (nama === "statistik" && !dimuat.statistik) muatStatistik();
     if (nama === "akun") { muatBackup(); muatAkunWali(); if (!dimuat.akunSiswa) muatAkunSiswa(); }
     if (nama === "jurnal" && !dimuat.jurnal) muatJurnal();
-    if (nama === "chat") { muatChatDaftar(); chatGuruJadwal(); } else chatGuruBerhenti();
     if (nama === "checkin") muatCheckin();
     if (nama === "hasil" && !dimuat.hasil) muatHasil();
     if (nama === "formulir" && !dimuat.formulir) muatFormulir();
@@ -1355,14 +1354,13 @@
       box.innerHTML = '<div class="table-wrap"><table><thead><tr><th scope=col>Siswa</th><th scope=col>Email</th><th scope=col>Terakhir masuk</th><th scope=col><span class=sr-only>Aksi</span></th></tr></thead><tbody>' +
         dataAkunSiswa.map(function (x, i) {
           return '<tr class="akun-baris"><td><strong>' + esc(x.nama) + "</strong> (" + esc(x.kelas) + ') <span class="status-akun' + (x.aktif ? "" : " mati") + '">' + (x.aktif ? "Aktif" : "Nonaktif") + "</span></td><td>" + esc(x.email) + "</td><td>" + esc(x.terakhir || "Belum pernah") +
-            '</td><td><button type="button" class="btn-mini" data-chat-siswa="' + i + '">Chat</button> <button type="button" class="btn-mini" data-pin="' + i + '">PIN baru</button> <button type="button" class="btn-mini btn-hapus" data-hapus-siswa="' + i + '">Hapus akun & data</button> <button type="button" class="btn-mini' + (x.aktif ? " btn-hapus" : "") + '" data-aktif-siswa="' + i + '">' + (x.aktif ? "Nonaktifkan" : "Aktifkan") + "</button></td></tr>";
+            '</td><td><button type="button" class="btn-mini" data-pin="' + i + '">PIN baru</button> <button type="button" class="btn-mini btn-hapus" data-hapus-siswa="' + i + '">Hapus akun & data</button> <button type="button" class="btn-mini' + (x.aktif ? " btn-hapus" : "") + '" data-aktif-siswa="' + i + '">' + (x.aktif ? "Nonaktifkan" : "Aktifkan") + "</button></td></tr>";
         }).join("") + "</tbody></table></div>";
     }).catch(function (err) { if (err.message !== "auth") box.innerHTML = '<p class="muted">Gagal memuat. Coba lagi.</p>'; });
   }
   $("form-akun-siswa").addEventListener("submit", function (e) { e.preventDefault(); $("siswa-sandi").hidden = true; muatAkunSiswa(); });
   $("akun-siswa-list").addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
-    if (b.dataset.chatSiswa) { var cs = dataAkunSiswa[+b.dataset.chatSiswa]; bukaChat(cs.id, cs.nama, cs.kelas); return; }
     if (b.dataset.hapusSiswa) {
       var hs = dataAkunSiswa[+b.dataset.hapusSiswa];
       if (b.dataset.yakin !== "1") {
@@ -1402,89 +1400,6 @@
     }
   });
 
-  /* ---------- Chat siswa ---------- */
-  var cg = { akun: "", nama: "", sejak: 0, pesan: [], timer: null, pertama: false };
-  var jamPesan = function (ms) {
-    var d = new Date(ms), t = ("0" + d.getHours()).slice(-2) + "." + ("0" + d.getMinutes()).slice(-2);
-    return d.toDateString() === new Date().toDateString() ? t : d.getDate() + "/" + (d.getMonth() + 1) + " " + t;
-  };
-  function setBadgeChat(n) { var b = $("badge-chat"); b.hidden = !n; b.textContent = n; b.setAttribute("aria-label", n + " pesan belum dibaca"); }
-  var chatDaftarData = [];
-  function muatChatDaftar(diam) {
-    var box = $("chat-daftar");
-    if (!diam && !chatDaftarData.length) box.innerHTML = '<p class="muted" style="padding:12px">Memuat…</p>';
-    return api("chatDaftar").then(function (d) {
-      if (!d.ok) return;
-      setBadgeChat(d.belum); chatDaftarData = d.items;
-      if (diam && $("tab-chat").hidden) return;
-      box.innerHTML = d.items.length ? d.items.map(function (c) {
-        return '<button type="button" class="chat-item' + (c.akun === cg.akun ? " aktif" : "") + '" data-akun="' + esc(c.akun) + '" data-nama="' + esc(c.nama) + '" data-kelas="' + esc(c.kelas) + '">' +
-          '<span class="chat-item-atas"><strong>' + esc(c.nama) + '</strong><span class="muted" style="font-size:12px">' + esc(jamPesan(c.terakhir)) + "</span></span>" +
-          '<span class="chat-item-bawah"><span>' + esc(c.kelas) + " · " + (c.dari === "Guru BK" ? "Anda: " : "") + esc(c.cuplikan) + "</span>" + (c.belum ? '<span class="badge">' + c.belum + "</span>" : "") + "</span></button>";
-      }).join("") : '<div class="kosong" style="margin:12px"><strong>Belum ada pesan.</strong><span>Pesan muncul di sini saat siswa menulis lewat Portal Siswa. Anda juga bisa memulai chat dari menu Check-in emosi atau Akun siswa.</span></div>';
-    }).catch(function () {});
-  }
-  function gambarChatGuru() {
-    var box = $("chat-isi-guru"), bawah = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
-    box.innerHTML = cg.pesan.length ? cg.pesan.map(function (m) {
-      var aku = m.dari === "Guru BK";
-      return '<div class="gelembung' + (aku ? " aku" : "") + '"><p>' + esc(m.isi) + "</p><span>" + (aku ? esc(m.pengirim) + " · " : "") + jamPesan(m.waktu) + "</span></div>";
-    }).join("") : '<p class="muted chat-kosong">Belum ada pesan dengan siswa ini. Tulis sapaan untuk memulai.</p>';
-    if (bawah || cg.pertama) { box.scrollTop = box.scrollHeight; cg.pertama = false; }
-  }
-  function tarikChatGuru() {
-    if (!cg.akun) return Promise.resolve();
-    var akun = cg.akun;
-    return api("chatAmbil", { akun: akun, sejak: cg.sejak }).then(function (d) {
-      if (!d.ok || akun !== cg.akun) return;
-      if (d.pesan.length) {
-        var ada = {}; cg.pesan.forEach(function (m) { ada[m.id] = 1; });
-        d.pesan.forEach(function (m) { if (!ada[m.id]) cg.pesan.push(m); });
-        cg.sejak = cg.pesan[cg.pesan.length - 1].waktu;
-      }
-      gambarChatGuru();
-    }).catch(function () {});
-  }
-  function bukaChat(akun, nama, kelas) {
-    if ($("tab-chat").hidden) pilihTab("chat");
-    cg.akun = akun; cg.nama = nama; cg.sejak = 0; cg.pesan = []; cg.pertama = true;
-    $("chat-judul").textContent = nama + (kelas ? " (" + kelas + ")" : "");
-    $("chat-teks-guru").disabled = false; $("form-chat-guru").querySelector("button").disabled = false;
-    document.querySelector(".chat-guru").classList.add("buka");
-    document.querySelectorAll(".chat-item").forEach(function (b) { b.classList.toggle("aktif", b.dataset.akun === akun); });
-    $("chat-isi-guru").innerHTML = '<p class="muted chat-kosong">Memuat…</p>';
-    tarikChatGuru().then(function () { muatChatDaftar(true); });
-    $("chat-teks-guru").focus({ preventScroll: true });
-  }
-  function chatGuruJadwal() {
-    clearTimeout(cg.timer);
-    // Percakapan terbuka: cek tiap 10 detik; daftar: tiap 30 detik. Berhenti saat tab browser disembunyikan.
-    cg.timer = setTimeout(function () {
-      if ($("tab-chat").hidden) return;
-      var p = document.hidden ? Promise.resolve() : Promise.all([tarikChatGuru(), (cg.ke = (cg.ke || 0) + 1) % 3 === 0 ? muatChatDaftar(true) : null]);
-      p.then(chatGuruJadwal);
-    }, 10000);
-  }
-  function chatGuruBerhenti() { clearTimeout(cg.timer); }
-  $("chat-daftar").addEventListener("click", function (e) {
-    var b = e.target.closest("button[data-akun]"); if (b) bukaChat(b.dataset.akun, b.dataset.nama, b.dataset.kelas);
-  });
-  $("chat-kembali").addEventListener("click", function () { document.querySelector(".chat-guru").classList.remove("buka"); muatChatDaftar(); });
-  $("form-chat-guru").addEventListener("submit", function (e) {
-    e.preventDefault();
-    var isi = $("chat-teks-guru").value.trim(), st = $("chat-guru-status"), btn = this.querySelector("button");
-    if (!isi || !cg.akun) return;
-    sibuk(btn, true, "…"); status(st, "");
-    api("chatKirim", { akun: cg.akun, isi: isi }).then(function (d) {
-      if (!d.ok) { status(st, d.error, "err"); return; }
-      $("chat-teks-guru").value = "";
-      return tarikChatGuru().then(function () { muatChatDaftar(true); });
-    }).catch(gagalKoneksi(st, "Belum terkirim karena koneksi. Coba lagi.")).finally(function () { sibuk(btn, false); });
-  });
-  $("chat-teks-guru").addEventListener("keydown", function (e) {
-    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("form-chat-guru").requestSubmit(); }
-  });
-
   /* ---------- Check-in emosi ---------- */
   var dataCheckin = [], LABEL_SKOR = { 1: "Sangat berat", 2: "Kurang baik", 3: "Biasa saja", 4: "Baik", 5: "Sangat baik" };
   function setBadgeCheckin(n) { var b = $("badge-checkin"); b.hidden = !n; b.textContent = n; b.setAttribute("aria-label", n + " siswa perlu diperhatikan"); }
@@ -1509,8 +1424,7 @@
           (akhir.perasaan ? " · " + esc(akhir.perasaan) : "") + "</p></div>" + stripSkor(x.isi) + "</div>" +
           '<p style="margin:0;display:flex;flex-wrap:wrap;gap:6px">' + x.alasan.map(function (a) { return '<span class="pill ' + (/sangat berat/.test(a) ? "pill-darurat" : "pill-segera") + '">' + esc(a) + "</span>"; }).join("") + "</p>" +
           (akhir.catatan ? '<p class="pre-wrap" style="margin:0;font-size:15px;color:#3B4568">“' + esc(akhir.catatan) + "”</p>" : "") +
-          '<div class="tombol-baris"><button type="button" class="btn-solid" style="min-height:44px" data-ci-chat="' + i + '">Chat siswa</button>' +
-          '<button type="button" class="btn-line" data-ci-profil="' + i + '">Lihat profil</button><button type="button" class="btn-line" data-ci-tandai="' + i + '">Sudah ditindaklanjuti</button></div></li>';
+          '<div class="tombol-baris"><button type="button" class="btn-line" data-ci-profil="' + i + '">Lihat profil</button><button type="button" class="btn-line" data-ci-tandai="' + i + '">Sudah ditindaklanjuti</button></div></li>';
       }).join("") + "</ul>" : '<div class="kosong"><strong>Tidak ada siswa yang perlu diperhatikan saat ini.</strong><span>Daftar ini terisi dari check-in emosi di Portal Siswa.</span></div>';
       $("checkin-kelas").innerHTML = d.perKelas.length ? '<div class="table-wrap"><table><thead><tr><th scope=col>Kelas</th><th scope=col>Check-in</th><th scope=col>Rata-rata skor</th><th scope=col>Skor 1–2</th></tr></thead><tbody>' +
         d.perKelas.map(function (k) { return "<tr><td><strong>" + esc(k.kelas) + "</strong></td><td>" + k.n + "</td><td>" + String(k.rata).replace(".", ",") + " dari 5</td><td>" + k.rendah + "</td></tr>"; }).join("") + "</tbody></table></div>"
@@ -1520,7 +1434,6 @@
   $("checkin-muat").addEventListener("click", function () { muatCheckin(); });
   $("checkin-list").addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
-    if (b.dataset.ciChat) { var c = dataCheckin[+b.dataset.ciChat]; bukaChat(c.akun, c.nama, c.kelas); return; }
     if (b.dataset.ciProfil) { pilihTab("siswa"); $("cari-nama").value = dataCheckin[+b.dataset.ciProfil].nama; $("form-profil").requestSubmit(); return; }
     if (b.dataset.ciTandai) {
       var x = dataCheckin[+b.dataset.ciTandai];
@@ -1707,11 +1620,11 @@
       p("Yth. Bapak/Ibu Orang Tua/Wali Murid,") +
       p("Unit Bimbingan dan Konseling (BK) SMP Labschool Ciracas menyediakan Portal Siswa di web BK sekolah. Sesuai Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi, pemrosesan data pribadi anak memerlukan persetujuan orang tua/wali. Mohon Bapak/Ibu membaca keterangan berikut sebelum memberi persetujuan.") +
       "<h3>A. Layanan di Portal Siswa</h3>" + li(["Pengajuan konseling dan informasi jadwal bertemu guru BK, termasuk sesi daring bila diperlukan.",
-        "Pesan (chat) dengan guru BK.", "Check-in suasana hati harian yang bersifat sukarela.", "Target belajar dan pengatur waktu fokus.",
+        "Check-in suasana hati harian yang bersifat sukarela.", "Target belajar dan pengatur waktu fokus.",
         "Formulir atau angket dari guru BK (misalnya asesmen kebutuhan).", "Hasil tes atau asesmen, ditampilkan setelah dibahas bersama guru BK."]) +
       "<h3>B. Data yang disimpan</h3>" + li(["Nama, kelas, dan NIS (untuk mencocokkan dengan data sekolah).", "Alamat email dan PIN dalam bentuk tersandi.",
-        "Isian yang ditulis anak di portal: pengajuan, chat, check-in suasana hati, target, dan tanda formulir."]) +
-      "<h3>C. Siapa yang dapat membaca</h3>" + p("Hanya guru BK SMP Labschool Ciracas. Data disimpan di Google Sheet dan Google Drive milik unit BK. Wali kelas dan guru lain tidak dapat membaca isi konseling, chat, maupun check-in.") +
+        "Isian yang ditulis anak di portal: pengajuan, check-in suasana hati, target, dan tanda formulir."]) +
+      "<h3>C. Siapa yang dapat membaca</h3>" + p("Hanya guru BK SMP Labschool Ciracas. Data disimpan di Google Sheet dan Google Drive milik unit BK. Wali kelas dan guru lain tidak dapat membaca isi konseling maupun check-in.") +
       "<h3>D. Kerahasiaan dan batasnya</h3>" + p("Guru BK menjaga kerahasiaan sesuai kode etik profesi bimbingan dan konseling. Guru BK akan menghubungi Bapak/Ibu, pimpinan sekolah, atau pihak berwenang bila ada bahaya bagi keselamatan anak atau orang lain, kekerasan atau perundungan serius, atau bila diwajibkan hukum.") +
       "<h3>E. Lama penyimpanan dan hak Bapak/Ibu</h3>" + li(["Data portal disimpan selama anak bersekolah di SMP Labschool Ciracas dan dihapus setelah anak lulus atau pindah.",
         "Catatan layanan BK disimpan sebagai arsip sekolah sesuai ketentuan.", "Bapak/Ibu berhak menanyakan, meminta perbaikan, menarik persetujuan kapan saja, dan meminta penghapusan data portal melalui guru BK."]) +

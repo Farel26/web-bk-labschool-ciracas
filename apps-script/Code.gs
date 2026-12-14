@@ -1664,8 +1664,8 @@ function siswaApi_(q) {
     case 'tandaiFormulir': return tandaiFormulir_(u, String(q.id || ''), q.selesai === true);
     case 'lihatHasil': return lihatHasil_(String(q.id || ''), u);
     case 'kumpulPembinaan': return kumpulPembinaan_(u, q.data || {});
-    case 'chatAmbil': return chatAmbil_(u.id, Number(q.sejak) || 0, 'siswa');
-    case 'chatKirim': return chatKirimSiswa_(u, String(q.isi || ''));
+    // Chat portal ditutup sejak 14 Des 2026 (diganti tombol WhatsApp guru BK). Riwayat tetap di tab PesanChat.
+    case 'chatAmbil': case 'chatKirim': return { ok: false, error: 'Chat di portal sudah ditutup. Hubungi guru BK lewat WhatsApp.' };
     case 'angketStatus': return statusAngket_(u);
     case 'simpanPersetujuan': return simpanPersetujuan_(u, q.data || {});
     case 'simpanLatar': return simpanLatar_(u, q.data || {});
@@ -1794,7 +1794,7 @@ function ringkasanSiswa_(u) {
   tes.reverse();
   return { ok: true, nama: u.nama, kelas: u.kelas, pengajuan: pengajuan, target: target, tes: tes.slice(0, 5), bidang: TARGET_BIDANG,
     checkin: checkinSiswaRiwayat_(u), hariIni: hariIni_(), formulir: formulirUntuk_(u), hasil: hasilUntuk_(u, kembar), pembinaan: pembinaanUntuk_(u.nama, u.kelas),
-    chatBaru: chatBelumDibaca_(u.id, 'Guru BK'), perasaan: PERASAAN };
+    perasaan: PERASAAN };
 }
 
 function ajukanKonselingSiswa_(u, d) {
