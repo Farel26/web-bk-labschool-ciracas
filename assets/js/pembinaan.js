@@ -231,7 +231,13 @@
       box.innerHTML = '<div class="kosong"><strong>Tidak ada draf yang menunggu keputusan.</strong><span>' + (recapPutus ? recapPutus + " draf sudah diputuskan. " : "") + "Draf baru muncul otomatis setiap ada kasus pelanggaran di RECAP COUNSELING.</span></div>";
       return;
     }
-    box.innerHTML = '<p class="muted" style="margin:0 0 8px">' + RECAP.length + " draf menunggu keputusan" + (recapPutus ? " · " + recapPutus + " sudah diputuskan" : "") + '.</p><ul class="daftar-ajuan">' + RECAP.map(function (x, i) {
+    box.innerHTML = '<p class="muted" style="margin:0 0 8px">' + RECAP.length + " draf menunggu keputusan" + (recapPutus ? " · " + recapPutus + " sudah diputuskan" : "") + ".</p>" +
+      '<div class="materi-penting" style="margin:0 0 16px;display:flex;flex-direction:column;gap:10px"><strong>Putuskan sekaligus</strong>' +
+      '<div class="g3f"><div class="field"><label for="rc-massal-tg">Tenggat untuk draf yang tenggatnya kosong</label><input id="rc-massal-tg" type="date" min="' + isoHari(new Date()) + '"><span class="hint">Dipakai hanya bila kolom Tenggat di draf masih kosong (misalnya usulan sudah lewat).</span></div>' +
+      '<div class="field" style="grid-column:span 2"><label for="rc-massal-al">Alasan (wajib untuk Tolak semua)</label><input id="rc-massal-al" type="text" maxlength="500" placeholder="mis. Kasus sudah ditangani langsung bersama orang tua"></div></div>' +
+      '<p class="hint" style="margin:0">Setujui semua memakai isian di tiap draf. Draf yang namanya belum dipilih, tenggatnya kosong, atau tingkatnya diubah tanpa alasan dilewati dan tetap di daftar.</p>' +
+      '<div class="tombol-baris"><button type="button" class="btn-solid" id="rc-setujui-semua">Setujui dan kirim semua (' + RECAP.length + ')</button><button type="button" class="btn-line" id="rc-tolak-semua">Tolak semua (' + RECAP.length + ")</button></div>" +
+      '<p class="form-status" id="rc-massal-status" role="status" aria-live="polite"></p></div><ul class="daftar-ajuan">' + RECAP.map(function (x, i) {
       var namaPilih = x.namaWeb
         ? '<input type="hidden" data-r="nama" value="' + esc(x.namaWeb) + '">'
         : '<div class="field"><label for="rc-nama-' + i + '">Nama di Data siswa</label><select id="rc-nama-' + i + '" data-r="nama"><option value="">Pilih nama</option>' +
@@ -252,6 +258,59 @@
     }).join("") + "</ul>";
   }
   $("recap-muat").addEventListener("click", muatRecap);
+
+  // Putuskan semua draf yang tampil, satu per satu (tiap persetujuan mengirim undangan kalender sendiri).
+  function dataKartu(li, x, aksi, alasanMassal, tgMassal) {
+    var ambil = function (k) { var el = li.querySelector('[data-r="' + k + '"]'); return el ? String(el.value || "").trim() : ""; };
+    var d = { id: x.id, aksi: aksi, nama: ambil("nama"), tingkat: ambil("tingkat"), tenggat: ambil("tenggat") || tgMassal || "", jam: ambil("jam"), alasan: ambil("alasan") || alasanMassal || "" };
+    if (aksi === "tolak") return d.alasan ? { d: d } : { err: "alasan kosong" };
+    if (!d.nama) return { err: "nama belum dipilih" };
+    if (!d.tenggat) return { err: "tenggat kosong" };
+    if (new Date(d.tenggat + "T" + (d.jam || "14:00")) < new Date()) return { err: "tenggat sudah lewat" };
+    var beda = d.tingkat !== x.tingkatUsul || (x.tenggatUsul && !x.usulLewat && d.tenggat !== x.tenggatUsul);
+    if (beda && !d.alasan) return { err: "perlu alasan" };
+    return { d: d };
+  }
+  function putuskanSemua(aksi) {
+    var alasan = ($("rc-massal-al") || {}).value || "", tg = ($("rc-massal-tg") || {}).value || "", st = $("rc-massal-status");
+    alasan = alasan.trim();
+    if (aksi === "tolak" && !alasan) { st.textContent = "Tulis alasan dulu untuk Tolak semua."; st.className = "form-status err"; $("rc-massal-al").focus(); return; }
+    var antre = [], lewati = {};
+    RECAP.forEach(function (x) {
+      var li = $("recap-list").querySelector('[data-recap="' + (window.CSS && CSS.escape ? CSS.escape(x.id) : x.id) + '"]'); if (!li) return;
+      var h = dataKartu(li, x, aksi, alasan, tg);
+      if (h.err) lewati[h.err] = (lewati[h.err] || 0) + 1; else antre.push({ x: x, d: h.d });
+    });
+    if (!antre.length) { st.textContent = "Tidak ada draf yang siap diproses. " + ringkasLewati(lewati); st.className = "form-status err"; return; }
+    var tanya = aksi === "tolak" ? "Tolak " + antre.length + " draf dengan alasan: \"" + alasan + "\"?"
+      : "Setujui dan kirim " + antre.length + " tugas? Siswa dan wali kelas masing-masing mendapat undangan Google Calendar.";
+    if (!confirm(tanya + (Object.keys(lewati).length ? "\n\nDilewati: " + ringkasLewati(lewati) : ""))) return;
+    var tombol = $("recap-list").querySelectorAll("button"); tombol.forEach(function (b) { b.disabled = true; });
+    var ok = 0, gagal = [], i = 0;
+    st.className = "form-status";
+    function lanjut() {
+      if (i >= antre.length) {
+        st.textContent = (aksi === "tolak" ? ok + " draf ditolak." : ok + " tugas dikirim.") + " Semua tercatat di RECAP." +
+          (gagal.length ? " Gagal: " + gagal.join("; ") + "." : "") + (Object.keys(lewati).length ? " Dilewati: " + ringkasLewati(lewati) + "." : "");
+        st.className = "form-status " + (gagal.length ? "err" : "ok");
+        var simpan = st.textContent;
+        muatRecap().then(function () { var s2 = $("rc-massal-status"); if (s2) { s2.textContent = simpan; s2.className = "form-status " + (gagal.length ? "err" : "ok"); } });
+        if (aksi !== "tolak" && ok) muatDaftar();
+        return;
+      }
+      var a = antre[i++];
+      st.textContent = (aksi === "tolak" ? "Menolak" : "Mengirim") + " " + i + " dari " + antre.length + ": " + (a.d.nama || a.x.nama) + "…";
+      api("putuskanRecap", { data: a.d }).then(function (d) {
+        if (d.ok) ok++; else gagal.push((a.d.nama || a.x.nama) + " (" + d.error + ")");
+      }).catch(function (err) { if (err.message === "auth") throw err; gagal.push((a.d.nama || a.x.nama) + " (koneksi)"); }).then(lanjut);
+    }
+    lanjut();
+  }
+  function ringkasLewati(l) { return Object.keys(l).map(function (k) { return l[k] + " " + k; }).join(", "); }
+  $("recap-list").addEventListener("click", function (e) {
+    if (e.target.id === "rc-setujui-semua") putuskanSemua("setujui");
+    else if (e.target.id === "rc-tolak-semua") putuskanSemua("tolak");
+  });
   $("recap-list").addEventListener("click", function (e) {
     var b = e.target.closest("[data-recap-aksi]"); if (!b) return;
     var li = b.closest("[data-recap]"), id = li.dataset.recap, x = RECAP.filter(function (y) { return y.id === id; })[0];
