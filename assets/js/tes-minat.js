@@ -137,7 +137,7 @@
     var cx = 160, cy = 150, rad = 110, sudut = [-120, -60, 0, 60, 120, 180];
     function titik(k, f) { var a = sudut[R.URUT.indexOf(k)] * Math.PI / 180; return [cx + rad * f * Math.cos(a), cy + rad * f * Math.sin(a)]; }
     var grid = [1, 2 / 3, 1 / 3].map(function (f) {
-      return '<polygon points="' + R.URUT.map(function (k) { return titik(k, f).map(function (v) { return v.toFixed(1); }).join(","); }).join(" ") + '" fill="none" stroke="#D9DCE6" stroke-width="1.5"/>';
+      return '<polygon points="' + R.URUT.map(function (k) { return titik(k, f).map(function (v) { return v.toFixed(1); }).join(","); }).join(" ") + '" fill="none" stroke="#D5DFE8" stroke-width="1.5"/>';
     }).join("");
     var sumbu = R.URUT.map(function (k) { var p = titik(k, 1); return '<line x1="' + cx + '" y1="' + cy + '" x2="' + p[0].toFixed(1) + '" y2="' + p[1].toFixed(1) + '" stroke="#E5E7EB" stroke-width="1.5"/>'; }).join("");
     var poli = R.URUT.map(function (k) { return titik(k, Math.max(skor[k], 0.15) / 7).map(function (v) { return v.toFixed(1); }).join(","); }).join(" ");

@@ -155,10 +155,10 @@
       if (SELESAI.indexOf(st) < 0) aksi += tombol(x, "Dibatalkan", "Batalkan tugas");
       else aksi += tombol(x, "Belum dikumpulkan", "Buka lagi");
       return "<li><div class=\"ajuan-kepala\"><div><h3>" + esc(x.nama) + " · " + esc(x.kelas) + "</h3><p>" + esc(x.tugas) + "</p></div>" + pill + "</div>" +
-        (x.keterangan ? '<p style="margin:0;font-size:14px;color:#3B4568">' + esc(x.keterangan) + "</p>" : "") +
-        (x.unggah ? '<p style="margin:0;font-size:14px;color:#1D3FAE">PDF diunggah siswa: <strong>' + esc(x.namaFile || "tugas.pdf") + "</strong> · " + esc(waktu(x.unggah)) +
+        (x.keterangan ? '<p style="margin:0;font-size:14px;color:#3A4A5E">' + esc(x.keterangan) + "</p>" : "") +
+        (x.unggah ? '<p style="margin:0;font-size:14px;color:#1565C0">PDF diunggah siswa: <strong>' + esc(x.namaFile || "tugas.pdf") + "</strong> · " + esc(waktu(x.unggah)) +
           (x.unggahTerlambat ? ' <span style="color:#A1260D;font-weight:700">(setelah tenggat)</span>' : "") + "</p>" : "") +
-        (x.catatan ? '<p style="margin:0;font-size:14px;color:#3B4568"><strong>Catatan untuk siswa:</strong> ' + esc(x.catatan) + "</p>" : "") +
+        (x.catatan ? '<p style="margin:0;font-size:14px;color:#3A4A5E"><strong>Catatan untuk siswa:</strong> ' + esc(x.catatan) + "</p>" : "") +
         '<p class="muted" style="margin:0;font-size:14px">Tenggat ' + esc(tglPanjang(x.tenggat)) + (x.jam ? " pukul " + esc(x.jam) : "") +
         (x.dikumpulkan ? " · diterima, dikumpulkan " + esc(waktu(x.dikumpulkan)) : "") + " · " + esc(x.id) + " · oleh " + esc(x.oleh) + "</p>" +
         '<p class="muted" style="margin:0;font-size:13px">' + (x.kalender ? "Pengingat kalender: " + esc(x.undangan) : x.undangan ? "Undangan kalender gagal dikirim ke: " + esc(x.undangan) : "Tanpa undangan kalender") + "</p>" +

@@ -12,23 +12,23 @@ Halaman baru memakai nama token, bukan nilai mentah.
 
 | Token | Nilai | Peran |
 |---|---|---|
-| `--c-primary` | `#1D3FAE` | Tombol utama, tautan, garis stiker, angka langkah |
-| `--c-primary-hover` | `#142C7A` | Hover/aktif tombol & tautan |
-| `--c-primary-soft` | `#EEF1FB` | Isi pil/stiker, latar kartu informasi |
-| `--c-navy` | `#12204F` | Judul, teks utama, band atas, footer |
-| `--c-gold` | `#E4A93A` | Bayangan stiker, lengkungan dekor, outline fokus. **Bukan untuk teks di atas krem/putih** (kontras 2:1) |
-| `--c-gold-soft` | `#FDF1DA` | Latar sorotan hangat, lengkungan dekor kedua |
+| `--c-primary` | `#1565C0` | Tombol utama, tautan, garis stiker, angka langkah |
+| `--c-primary-hover` | `#0D4A94` | Hover/aktif tombol & tautan |
+| `--c-primary-soft` | `#E8F3FD` | Isi pil/stiker, latar kartu informasi |
+| `--c-navy` | `#0B2545` | Judul, teks utama, band atas, footer |
+| `--c-gold` | `#FCC311` | Bayangan stiker, lengkungan dekor, outline fokus. **Bukan untuk teks di atas krem/putih** (kontras 2:1) |
+| `--c-gold-soft` | `#FFF4CC` | Latar sorotan hangat, lengkungan dekor kedua |
 | `--c-alert` | `#C0321A` | Isi besar khusus peringatan (tangan STOP, lencana STOP) |
 | `--c-alert-text` | `#A1260D` | Teks/tautan peringatan ("Lapor"), kontras ≥ 6:1 di krem |
 | `--c-alert-soft` | `#FFF4F0` | Latar kotak darurat |
-| `--c-success` | `#17603B` | Status berhasil, tombol WhatsApp (isi `#E6F4EC`) |
-| `--c-bg` | `#FEFBF2` | Latar halaman (krem) |
+| `--c-success` | `#2E7D32` | Status berhasil, tombol WhatsApp (isi `#E6F4EC`) |
+| `--c-bg` | `#F7FAFD` | Latar halaman (krem) |
 | `--c-surface` | `#FFFFFF` | Kartu, formulir, kotak QR |
-| `--c-text` | `#12204F` | Teks utama |
-| `--c-text-muted` | `#3B4568` | Paragraf panjang, deskripsi |
-| `--c-text-subtle` | `#4A5578` | Keterangan, petunjuk, catatan kaki |
-| `--c-border` | `#D9DCE6` | Pemisah, garis kartu biasa |
-| `--c-border-warm` | `#ECE8DA` | Garis kartu di atas krem |
+| `--c-text` | `#0B2545` | Teks utama |
+| `--c-text-muted` | `#3A4A5E` | Paragraf panjang, deskripsi |
+| `--c-text-subtle` | `#4A5A6E` | Keterangan, petunjuk, catatan kaki |
+| `--c-border` | `#D5DFE8` | Pemisah, garis kartu biasa |
+| `--c-border-warm` | `#E3EAF2` | Garis kartu di atas krem |
 
 Aturan: satu warna aksi (biru). Kuning emas hanya dekorasi dan fokus. Merah hanya untuk keselamatan dan pelaporan, tidak pernah untuk hiasan. Tidak ada mode gelap.
 
@@ -92,3 +92,8 @@ Skala 8 (dengan 4 untuk detail): `--s-1` 4 · `--s-2` 8 · `--s-3` 12 · `--s-4`
 ## 7. Aksesibilitas
 
 Kontras teks minimal 4.5:1 (teks besar 3:1). Target sentuh min. 44px. Fokus selalu terlihat (outline emas). Gerakan hover dimatikan bila `prefers-reduced-motion`.
+
+
+## Palet logo BK (Desember 2026)
+
+Warna situs disesuaikan dengan logo BK (`assets/img/logo-bk.webp`): biru logo #1E90E9 (aksen), biru tua #1565C0 (primer, tombol, tautan: lolos kontras AA di atas putih), navy #0B2545 (teks), kuning #FCC311 (bayangan stiker, sorotan), oranye #FE8125, hijau #5EB351, merah muda #F66A6D (aksen kecil). Latar #F7FAFD.

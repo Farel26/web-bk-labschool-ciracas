@@ -54,10 +54,10 @@
 
   // Hasil Cek Balasan untuk pengajuan konseling.
   function kartuCek(d) {
-    return '<p style="margin:0;font-size:14px;color:#4A5578">' + esc(d.jenis) + (d.topik ? " · " + esc(d.topik) : "") + " · dikirim " + esc(d.dikirim) + "</p>" +
+    return '<p style="margin:0;font-size:14px;color:#4A5A6E">' + esc(d.jenis) + (d.topik ? " · " + esc(d.topik) : "") + " · dikirim " + esc(d.dikirim) + "</p>" +
       '<h2 style="margin:0;font-family:Rubik,sans-serif;font-weight:800;font-size:22px">' + esc(teksStatus("konseling", d.status)) + "</h2>" +
       langkah("konseling", d.status) +
-      (kartuJadwal(d.jadwal) || (d.status === "Baru" ? '<p style="margin:0;font-size:16px;line-height:1.6;color:#3B4568">Guru BK akan menentukan waktu dan tempatnya. Cek lagi besok, atau datang langsung ke ruang BK kalau mendesak.</p>' : "")) +
+      (kartuJadwal(d.jadwal) || (d.status === "Baru" ? '<p style="margin:0;font-size:16px;line-height:1.6;color:#3A4A5E">Guru BK akan menentukan waktu dan tempatnya. Cek lagi besok, atau datang langsung ke ruang BK kalau mendesak.</p>' : "")) +
       pesan("Pesan guru BK", d.balasan);
   }
 
@@ -83,10 +83,10 @@
     var sisa = sisaHari(x.tenggat), pill, st = x.status;
     var P = function (bg, fg, t) { return '<span class="pill" style="background:' + bg + ";color:" + fg + '">' + t + "</span>"; };
     if (st === "Sudah dikumpulkan") pill = '<span class="pill pill-selesai">Sudah diterima</span>';
-    else if (st === "Menunggu dicek") pill = P("#E4EBFF", "#1D3FAE", "Menunggu dicek");
+    else if (st === "Menunggu dicek") pill = P("#E4EBFF", "#1565C0", "Menunggu dicek");
     else if (st === "Perlu perbaikan") pill = P("#FFE3D6", "#8A2B12", "Perlu perbaikan");
     else if (x.terlambat) pill = P("#FFE3D6", "#8A2B12", "Lewat tenggat");
-    else pill = P("#FDF1DA", "#7A520C", sisa < 0 ? "Lewat tenggat" : sisa === 0 ? "Tenggat hari ini" : sisa === 1 ? "Tenggat besok" : sisa + " hari lagi");
+    else pill = P("#FFF4CC", "#7A520C", sisa < 0 ? "Lewat tenggat" : sisa === 0 ? "Tenggat hari ini" : sisa === 1 ? "Tenggat besok" : sisa + " hari lagi");
     var tenggat = esc(tglPanjang(x.tenggat, true)) + (x.jam ? " pukul " + esc(x.jam) : "");
     var sub = st === "Sudah dikumpulkan" ? "Diterima guru BK" + (x.dikumpulkan ? " · dikumpulkan " + esc(jamWaktu(x.dikumpulkan)) : "")
       : (x.terlambat ? "Lewat tenggat " : "Tenggat ") + tenggat;
@@ -95,7 +95,7 @@
     var link = (st === "Belum dikumpulkan" || st === "Perlu perbaikan") && !x.terlambat ? linkKalender(judul, x.tenggat, x.jam, detail) : "";
     var info = "";
     if (x.unggah && st !== "Belum dikumpulkan")
-      info += '<p style="margin:0;font-size:14px;color:#1D3FAE">' + (untukWali ? "Siswa mengunggah PDF " : "Kamu mengunggah ") + "<strong>" + esc(x.namaFile || "tugas.pdf") + "</strong> pada " + esc(jamWaktu(x.unggah)) +
+      info += '<p style="margin:0;font-size:14px;color:#1565C0">' + (untukWali ? "Siswa mengunggah PDF " : "Kamu mengunggah ") + "<strong>" + esc(x.namaFile || "tugas.pdf") + "</strong> pada " + esc(jamWaktu(x.unggah)) +
         (x.unggahTerlambat ? ' <span style="color:#A1260D;font-weight:700">(setelah tenggat)</span>' : "") + (st === "Menunggu dicek" ? ". Menunggu dicek guru BK." : ".") + "</p>";
     if (x.catatan && (st === "Perlu perbaikan" || st === "Sudah dikumpulkan"))
       info += '<p class="rg-warnbox" style="margin:0"><strong>Catatan guru BK:</strong> ' + esc(x.catatan) + "</p>";
@@ -103,15 +103,15 @@
     if (!untukWali && (st === "Belum dikumpulkan" || st === "Perlu perbaikan" || st === "Menunggu dicek")) {
       var fid = "pb-file-" + esc(x.id);
       form = '<form class="pb-unggah" data-id="' + esc(x.id) + '" novalidate style="display:flex;flex-direction:column;gap:8px;padding-top:4px">' +
-        '<label for="' + fid + '" style="font-size:14px;font-weight:600;color:#12204F">' + (st === "Menunggu dicek" ? "Salah file? Ganti dengan PDF baru" : st === "Perlu perbaikan" ? "Unggah PDF hasil perbaikan" : "Unggah tugas (PDF, maks 10 MB)") + "</label>" +
+        '<label for="' + fid + '" style="font-size:14px;font-weight:600;color:#0B2545">' + (st === "Menunggu dicek" ? "Salah file? Ganti dengan PDF baru" : st === "Perlu perbaikan" ? "Unggah PDF hasil perbaikan" : "Unggah tugas (PDF, maks 10 MB)") + "</label>" +
         '<input id="' + fid + '" type="file" accept="application/pdf,.pdf" required style="font-size:14px">' +
         '<div class="tombol-baris"><button type="submit" class="' + (st === "Menunggu dicek" ? "btn-line" : "btn-solid") + '">' + (st === "Menunggu dicek" ? "Ganti file" : "Kumpulkan PDF") + "</button></div>" +
         '<p class="form-status" role="status" aria-live="polite"></p></form>';
     }
     return "<li><div class=\"ajuan-kepala\"><div><h3>" + esc(untukWali ? x.nama : x.tugas) + "</h3><p" + (x.terlambat ? ' style="color:#A1260D;font-weight:700"' : "") + ">" + sub +
       "</p></div>" + pill + "</div>" +
-      (untukWali ? '<p style="margin:0;font-size:15px;color:#3B4568">' + esc(x.tugas) + "</p>" : "") +
-      (x.keterangan ? '<p style="margin:0;font-size:14px;color:#3B4568">' + esc(x.keterangan) + "</p>" : "") + info + form +
+      (untukWali ? '<p style="margin:0;font-size:15px;color:#3A4A5E">' + esc(x.tugas) + "</p>" : "") +
+      (x.keterangan ? '<p style="margin:0;font-size:14px;color:#3A4A5E">' + esc(x.keterangan) + "</p>" : "") + info + form +
       (link ? '<div class="tombol-baris"><a class="btn-line" style="display:inline-flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;min-height:44px;padding-top:8px;padding-bottom:8px" href="' + esc(link) + '" target="_blank" rel="noopener">Tambahkan ke Google Calendar</a></div>' : "") + "</li>";
   }
 

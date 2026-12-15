@@ -104,7 +104,7 @@
       jurusan: ["Pertanian", "Asisten tenaga kesehatan", "Komputer", "Konstruksi", "Mesin dan permesinan", "Teknik", "Tata boga dan perhotelan"],
       jalur: ["Sumber daya alam", "Layanan kesehatan", "Teknologi industri dan rekayasa", "Seni dan komunikasi"],
       kegiatan: ["Ekstrakurikuler robotik, pramuka, atau olahraga", "Proyek membuat atau memperbaiki barang sederhana", "Berkebun atau merawat tanaman di sekolah"] },
-    I: { kode: "I", nama: "Investigative", id: "Investigatif", julukan: "Si Pemikir", warna: "#1D4ED8", latar: "#EAF2FF",
+    I: { kode: "I", nama: "Investigative", id: "Investigatif", julukan: "Si Pemikir", warna: "#1E90E9", latar: "#EAF2FF",
       gambar: "assets/img/riasec/I.svg",
       ringkas: "Kamu senang mengamati, belajar, menganalisis, dan memecahkan masalah. Rasa ingin tahumu besar.",
       ciri: ["Penasaran dan suka bertanya “mengapa”", "Senang sains, matematika, dan teka-teki", "Teliti saat mencari jawaban"],

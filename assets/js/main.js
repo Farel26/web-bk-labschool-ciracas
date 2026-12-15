@@ -135,10 +135,10 @@
           if (!d.found) { out.innerHTML = '<p style="margin:0;font-size:16px;line-height:1.6">Kode <strong>' + esc2(k) + '</strong> belum ditemukan. Periksa lagi penulisannya. Kalau baru saja mengirim, tunggu sebentar lalu coba lagi.</p>'; return; }
           if (d.jadwal) { out.innerHTML = window.BK_JADWAL ? window.BK_JADWAL.kartuCek(d) : ""; return; }
           var balas = d.balasan
-            ? '<div style="background:#EEF1FB;border-radius:16px;padding:18px 20px;font-size:16px;line-height:1.7;white-space:pre-line">' + esc2(d.balasan) + '</div>'
-            : '<p style="margin:0;font-size:16px;line-height:1.6;color:#3B4568">Guru BK belum menulis balasan. Coba cek lagi besok, atau datang langsung ke ruang BK kalau mendesak.</p>';
-          out.innerHTML = '<p style="margin:0;font-size:14px;color:#4A5578">' + esc2(d.jenis) + ' · dikirim ' + esc2(d.dikirim) + '</p>' +
-            '<p style="margin:0"><span class="soon" style="background:#E7ECFA;color:#1D3FAE">Status: ' + esc2(d.status) + '</span></p>' +
+            ? '<div style="background:#E8F3FD;border-radius:16px;padding:18px 20px;font-size:16px;line-height:1.7;white-space:pre-line">' + esc2(d.balasan) + '</div>'
+            : '<p style="margin:0;font-size:16px;line-height:1.6;color:#3A4A5E">Guru BK belum menulis balasan. Coba cek lagi besok, atau datang langsung ke ruang BK kalau mendesak.</p>';
+          out.innerHTML = '<p style="margin:0;font-size:14px;color:#4A5A6E">' + esc2(d.jenis) + ' · dikirim ' + esc2(d.dikirim) + '</p>' +
+            '<p style="margin:0"><span class="soon" style="background:#E3F0FC;color:#1565C0">Status: ' + esc2(d.status) + '</span></p>' +
             '<h2 style="margin:4px 0 0;font-family:Rubik,sans-serif;font-weight:800;font-size:22px">Balasan guru BK</h2>' + balas;
         })
         .catch(function () { setStatus(st, "Gagal memuat karena koneksi. Coba lagi sebentar lagi.", "err"); })
@@ -227,12 +227,12 @@
         var hari = s && s.getTime() !== m.getTime()
           ? (m.getMonth() === s.getMonth() ? m.getDate() + "–" + s.getDate() : m.getDate() + "+")
           : String(m.getDate());
-        var warna = i % 2 ? "background: #FDF1DA; color: #7A520C" : "background: #E7ECFA; color: #1D3FAE";
+        var warna = i % 2 ? "background: #FFF4CC; color: #7A520C" : "background: #E3F0FC; color: #1565C0";
         return '<li style="display: flex; gap: 16px; align-items: center">' +
           '<span style="flex: none; width: 64px; height: 64px; border-radius: 16px; ' + warna + '; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: Rubik, sans-serif; font-weight: 800; font-size: 17px; line-height: 1">' +
           esc(hari) + '<span style="font-size: 12px; font-weight: 700; margin-top: 4px">' + BULAN[m.getMonth()] + "</span></span>" +
           '<span style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 16px">' + esc(a.judul) + "</strong>" +
-          (a.keterangan ? '<span style="font-size: 14px; color: #4A5578">' + esc(a.keterangan) + "</span>" : "") +
+          (a.keterangan ? '<span style="font-size: 14px; color: #4A5A6E">' + esc(a.keterangan) + "</span>" : "") +
           "</span></li>";
       }).join("");
     })

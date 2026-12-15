@@ -6,7 +6,7 @@
 <title>Portal Wali Kelas — BK SMP Labschool Ciracas</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="Wali kelas mengirim rujukan siswa ke guru BK dan memantau tindak lanjutnya.">
-<meta name="theme-color" content="#1D3FAE">
+<meta name="theme-color" content="#1565C0">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Portal Wali Kelas — BK SMP Labschool Ciracas">
 <meta property="og:description" content="Wali kelas mengirim rujukan siswa ke guru BK dan memantau tindak lanjutnya.">
@@ -18,16 +18,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@700;800;900&family=Yellowtail&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/css/style.css?v=20261120b">
+<link rel="stylesheet" href="assets/css/style.css?v=20261215a">
 </head>
 <body>
-<div style="background: #FEFBF2; min-height: 100vh">
+<div style="background: #F7FAFD; min-height: 100vh">
 <div class="wrap">
   <header class="site-header sub-header" style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 0">
     <a href="index.html" aria-label="Beranda BK SMP Labschool Ciracas" style="display: flex; align-items: center; gap: 16px; text-decoration: none">
       <img src="assets/img/logo-labschool-ciracas.webp" alt="Logo SMP Labschool Ciracas" style="height: 52px; width: auto; display: block">
-      <span aria-hidden="true" style="width: 1.5px; height: 40px; background: #D9DCE6"></span>
-      <span style="display: flex; flex-direction: column; line-height: 1.15; font-family: Rubik, sans-serif; font-weight: 800; font-size: 17px; color: #1D3FAE"><span>Bimbingan</span><span>dan Konseling</span></span>
+      <span aria-hidden="true" style="width: 1.5px; height: 40px; background: #D5DFE8"></span>
+      <img src="assets/img/logo-bk.webp" alt="Logo BK" class="logo-bk" width="52" height="52" style="height: 52px; width: 52px; display: block">
+      <span style="display: flex; flex-direction: column; line-height: 1.15; font-family: Rubik, sans-serif; font-weight: 800; font-size: 17px; color: #1565C0"><span>Bimbingan</span><span>dan Konseling</span></span>
     </a>
     <a href="index.html" style="font-weight: 700; font-size: 15px; min-height: 44px; display: inline-flex; align-items: center">Kembali ke beranda</a>
   </header>
@@ -77,7 +78,7 @@
             </div>
             <div class="field"><label for="r-alasan">Alasan rujukan</label><select id="r-alasan" required><option value="">Pilih alasan</option></select></div>
             <fieldset class="field" style="border: 0; padding: 0; margin: 0">
-              <legend style="font-size: 14px; font-weight: 600; color: #12204F; margin-bottom: 6px; padding: 0">Seberapa mendesak?</legend>
+              <legend style="font-size: 14px; font-weight: 600; color: #0B2545; margin-bottom: 6px; padding: 0">Seberapa mendesak?</legend>
               <div class="seg" id="r-urgensi"></div>
             </fieldset>
             <div class="sandi-sekali" id="r-darurat" hidden style="background: #FFF4F0; border-color: #A1260D; box-shadow: 4px 4px 0 #E9C9C0; color: #5B3A30">
@@ -87,7 +88,7 @@
             <div class="field"><label for="r-diamati">Apa yang Anda amati</label><textarea id="r-diamati" rows="4" required></textarea><span class="hint">Tulis fakta yang terlihat: perilaku, kapan, seberapa sering. Hindari label seperti "nakal" atau "malas".</span></div>
             <div class="field"><label for="r-upaya">Yang sudah Anda lakukan (opsional)</label><textarea id="r-upaya" rows="2" placeholder="mis. sudah diajak bicara dua kali, sudah menghubungi orang tua"></textarea></div>
             <fieldset class="field" style="border: 0; padding: 0; margin: 0">
-              <legend style="font-size: 14px; font-weight: 600; color: #12204F; margin-bottom: 6px; padding: 0">Sudah dibicarakan dengan orang tua?</legend>
+              <legend style="font-size: 14px; font-weight: 600; color: #0B2545; margin-bottom: 6px; padding: 0">Sudah dibicarakan dengan orang tua?</legend>
               <div class="seg">
                 <label class="seg-radio"><input type="radio" name="r-ortu" value="Belum" checked> Belum</label>
                 <label class="seg-radio"><input type="radio" name="r-ortu" value="Sudah"> Sudah</label>
@@ -110,15 +111,15 @@
           <div class="card-form" style="padding: 24px; gap: 12px">
             <h2 class="dash-h" style="font-size: 19px">Yang Anda lihat di sini</h2>
             <ul class="target-list" style="gap: 6px">
-              <li style="grid-template-columns: auto 1fr"><span aria-hidden="true" style="color: #17603B; font-weight: 800">✓</span><span class="t-teks">Status rujukan, jadwal siswa bertemu guru BK, dan tanggapan guru BK untuk Anda.</span></li>
-              <li style="grid-template-columns: auto 1fr"><span aria-hidden="true" style="color: #17603B; font-weight: 800">✓</span><span class="t-teks">Tugas pembinaan siswa kelas Anda beserta tenggatnya. Pengingatnya juga masuk ke Google Calendar email akun Anda.</span></li>
-              <li style="grid-template-columns: auto 1fr"><span aria-hidden="true" style="color: #17603B; font-weight: 800">✓</span><span class="t-teks">Daftar kelas Anda: status akun portal dan sudah atau belum mengisi angket BK, beserta poin pelanggaran dari laporan kejadian.</span></li>
+              <li style="grid-template-columns: auto 1fr"><span aria-hidden="true" style="color: #2E7D32; font-weight: 800">✓</span><span class="t-teks">Status rujukan, jadwal siswa bertemu guru BK, dan tanggapan guru BK untuk Anda.</span></li>
+              <li style="grid-template-columns: auto 1fr"><span aria-hidden="true" style="color: #2E7D32; font-weight: 800">✓</span><span class="t-teks">Tugas pembinaan siswa kelas Anda beserta tenggatnya. Pengingatnya juga masuk ke Google Calendar email akun Anda.</span></li>
+              <li style="grid-template-columns: auto 1fr"><span aria-hidden="true" style="color: #2E7D32; font-weight: 800">✓</span><span class="t-teks">Daftar kelas Anda: status akun portal dan sudah atau belum mengisi angket BK, beserta poin pelanggaran dari laporan kejadian.</span></li>
               <li style="grid-template-columns: auto 1fr"><span aria-hidden="true" style="color: #A1260D; font-weight: 800">✕</span><span class="t-teks">Isi pembicaraan dan catatan konseling, isi jawaban angket, data diri siswa, curhat, dan laporan perundungan. Itu rahasia siswa, sesuai kode etik ABKIN.</span></li>
             </ul>
             <p class="muted" style="margin: 0; font-size: 14px">Bila penanganan butuh kerja sama Anda, guru BK akan menghubungi Anda langsung.</p>
           </div>
           <details class="card-form" style="padding: 20px 24px; gap: 14px">
-            <summary style="cursor: pointer; font-weight: 700; color: #1D3FAE; min-height: 32px; display: flex; align-items: center">Ganti password</summary>
+            <summary style="cursor: pointer; font-weight: 700; color: #1565C0; min-height: 32px; display: flex; align-items: center">Ganti password</summary>
             <form id="form-password" novalidate style="display: flex; flex-direction: column; gap: 14px; margin-top: 12px">
               <div class="field"><label for="pw-lama">Password sekarang</label><input id="pw-lama" type="password" autocomplete="current-password" required></div>
               <div class="field"><label for="pw-baru">Password baru</label><input id="pw-baru" type="password" autocomplete="new-password" minlength="8" required><span class="hint">Minimal 8 karakter.</span></div>
@@ -132,15 +133,15 @@
     </section>
   </main>
 </div>
-<footer style="background: #12204F; color: #DCE3F8">
-  <div class="wrap" style="padding: 28px 24px; font-size: 14px; line-height: 1.6">© 2026 BK SMP Labschool Ciracas · Jl. H. Baping No. 33, Ciracas, Jakarta Timur 13750 · <a href="privasi.html" style="color: #DCE3F8">Kebijakan privasi</a></div>
+<footer style="background: #0B2545; color: #D3E8FB">
+  <div class="wrap" style="padding: 28px 24px; font-size: 14px; line-height: 1.6">© 2026 BK SMP Labschool Ciracas · Jl. H. Baping No. 33, Ciracas, Jakarta Timur 13750 · <a href="privasi.html" style="color: #D3E8FB">Kebijakan privasi</a></div>
 </footer>
 </div>
 
-<script src="assets/js/config.js?v=20261109a"></script>
-<script src="assets/js/jadwal.js?v=20261214a"></script>
-<script src="assets/js/wali.js?v=20261208b"></script>
-<script src="assets/js/panduan.js?v=20261209a" defer></script>
-<script src="assets/js/panduan-bk.js?v=20261214a" defer></script>
+<script src="assets/js/config.js?v=20261215a"></script>
+<script src="assets/js/jadwal.js?v=20261215a"></script>
+<script src="assets/js/wali.js?v=20261215a"></script>
+<script src="assets/js/panduan.js?v=20261215a" defer></script>
+<script src="assets/js/panduan-bk.js?v=20261215a" defer></script>
 </body>
 </html>

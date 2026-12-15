@@ -110,7 +110,7 @@
 
   PanduanTur.mulai({
     app: "webbk", versi: 1,
-    warna: { utama: "#1D3FAE", aksen: "#E4A93A" },
+    warna: { utama: "#1565C0", aksen: "#FCC311" },
     teks: { tombol: "Panduan" },
     tombol: {
       tempat: function () {

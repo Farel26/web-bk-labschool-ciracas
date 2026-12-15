@@ -155,7 +155,7 @@
   function vLatar() {
     if (!R.latar.length) return kartu("Data diri kelas " + esc(R.kelasDipilih), '<p class="ak-catatan">Belum ada siswa kelas ini yang mengisi data diri.</p>');
     return kartu("Data diri kelas " + esc(R.kelasDipilih), R.latar.slice().sort(function (a, b) { return a.nama < b.nama ? -1 : 1; }).map(function (x) {
-      return '<details style="border-top: 1px solid #ECE8DA; padding: 12px 0"><summary style="font-weight: 700; color: #12204F; cursor: pointer; min-height: 32px">' + esc(x.nama) + '</summary><dl class="ak-kv" style="margin-top: 10px">' +
+      return '<details style="border-top: 1px solid #E3EAF2; padding: 12px 0"><summary style="font-weight: 700; color: #0B2545; cursor: pointer; min-height: 32px">' + esc(x.nama) + '</summary><dl class="ak-kv" style="margin-top: 10px">' +
         x.data.map(function (y) { return "<dt>" + esc(y[0]) + "</dt><dd>" + (esc(y[1]) || "–") + "</dd>"; }).join("") + "</dl></details>";
     }).join(""));
   }
@@ -168,7 +168,7 @@
       ["AngketDCM", "Satu baris per siswa: jumlah masalah, jumlah per topik, nomor masalah per topik (seperti lembar tabulasi), dan jawaban 241–243."],
       ["AngketSosiometri", "Satu baris per siswa: nama yang dipilih dan dijauhi untuk tiap pertanyaan beserta alasannya."],
       ["ButirAngket", "Kamus: bunyi setiap nomor pernyataan AKPD (kelas 7, 8, 9), DCM, dan sosiometri, supaya nomor di tab lain bisa dibaca."]];
-    return kartu("Membaca data di Google Sheet", '<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #3B4568">Setiap jawaban yang dikirim siswa langsung ditulis ke Google Sheet “Data Web BK Labschool Ciracas”. Buka Sheet itu dari Google Drive Bapak/Ibu, lalu pilih tab di bagian bawah:</p>' +
+    return kartu("Membaca data di Google Sheet", '<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #3A4A5E">Setiap jawaban yang dikirim siswa langsung ditulis ke Google Sheet “Data Web BK Labschool Ciracas”. Buka Sheet itu dari Google Drive Bapak/Ibu, lalu pilih tab di bagian bawah:</p>' +
       tbl(["Nama tab", "Isinya"], t.map(function (x) { return "<tr><td><strong>" + x[0] + "</strong></td><td>" + x[1] + "</td></tr>"; })) +
       '<p class="ak-catatan">Kolom “Berlaku” berisi YA untuk jawaban yang dipakai. Bila angket dibuka ulang, baris lama menjadi TIDAK dan tetap tersimpan. Sebaiknya jangan mengubah judul kolom atau nama tab, karena halaman ini membacanya dari sana. Untuk mengolah sendiri, salin tab ke file lain.</p>');
   }

@@ -472,7 +472,7 @@
           '<div class="field"><label for="pc-tin-' + i + '">Rencana tindakan siswa</label><textarea id="pc-tin-' + i + '" rows="2"></textarea></div></div>' +
           '<div class="g2 pikiran-blok" style="gap:14px" hidden><div class="field"><label for="pc-pik-' + i + '">Pikiran otomatis yang ditemukan</label><textarea id="pc-pik-' + i + '" rows="2" placeholder="mis. Semua orang meremehkan aku."></textarea></div>' +
           '<div class="field"><label for="pc-alt-' + i + '">Pikiran alternatif yang disepakati</label><textarea id="pc-alt-' + i + '" rows="2"></textarea></div></div>' +
-          '<div class="field"><span id="pc-skl-l-' + i + '" style="font-size:14px;font-weight:600;color:#12204F">Skala kemajuan dibanding sesi sebelumnya</span><div class="skala" role="radiogroup" aria-labelledby="pc-skl-l-' + i + '">' +
+          '<div class="field"><span id="pc-skl-l-' + i + '" style="font-size:14px;font-weight:600;color:#0B2545">Skala kemajuan dibanding sesi sebelumnya</span><div class="skala" role="radiogroup" aria-labelledby="pc-skl-l-' + i + '">' +
             [1, 2, 3, 4, 5].map(function (n) { return '<label><input type="radio" name="pc-skl-' + i + '" value="' + n + '">' + n + "</label>"; }).join("") +
           '</div><span class="hint">1 = belum ada perubahan, 5 = target konseling tercapai.</span></div></fieldset>' +
           '<div class="field" style="max-width:320px"><label for="pc-pan-' + i + '">Jadwal pantau berikutnya</label><input id="pc-pan-' + i + '" type="date"><span class="hint">Kosongkan bila kasus selesai.</span></div>' +
@@ -945,7 +945,7 @@
   });
 
   /* ---------- Tes minat karier (RIASEC) ---------- */
-  var NAMA_TIPE = { R: ["Realistis", "#C2410C"], I: ["Investigatif", "#1D4ED8"], A: ["Artistik", "#7C3AED"], S: ["Sosial", "#15803D"], E: ["Wirausaha", "#B91C1C"], C: ["Konvensional", "#0F766E"] };
+  var NAMA_TIPE = { R: ["Realistis", "#C2410C"], I: ["Investigatif", "#1E90E9"], A: ["Artistik", "#7C3AED"], S: ["Sosial", "#15803D"], E: ["Wirausaha", "#B91C1C"], C: ["Konvensional", "#0F766E"] };
   function hurufKode(k) {
     return '<span class="kode-minat">' + String(k || "").split("").map(function (h) { var t = NAMA_TIPE[h]; return t ? '<b style="background:' + t[1] + '" title="' + t[0] + '">' + h + "</b>" : ""; }).join("") + "</span>";
   }
@@ -1423,7 +1423,7 @@
         return '<li' + (x.darurat ? ' class="li-darurat"' : "") + '><div class="ajuan-kepala"><div><h3>' + esc(x.nama) + " · " + esc(x.kelas) + "</h3><p>Check-in terakhir " + esc(tglPanjang(x.terakhir)) +
           (akhir.perasaan ? " · " + esc(akhir.perasaan) : "") + "</p></div>" + stripSkor(x.isi) + "</div>" +
           '<p style="margin:0;display:flex;flex-wrap:wrap;gap:6px">' + x.alasan.map(function (a) { return '<span class="pill ' + (/sangat berat/.test(a) ? "pill-darurat" : "pill-segera") + '">' + esc(a) + "</span>"; }).join("") + "</p>" +
-          (akhir.catatan ? '<p class="pre-wrap" style="margin:0;font-size:15px;color:#3B4568">“' + esc(akhir.catatan) + "”</p>" : "") +
+          (akhir.catatan ? '<p class="pre-wrap" style="margin:0;font-size:15px;color:#3A4A5E">“' + esc(akhir.catatan) + "”</p>" : "") +
           '<div class="tombol-baris"><button type="button" class="btn-line" data-ci-profil="' + i + '">Lihat profil</button><button type="button" class="btn-line" data-ci-tandai="' + i + '">Sudah ditindaklanjuti</button></div></li>';
       }).join("") + "</ul>" : '<div class="kosong"><strong>Tidak ada siswa yang perlu diperhatikan saat ini.</strong><span>Daftar ini terisi dari check-in emosi di Portal Siswa.</span></div>';
       $("checkin-kelas").innerHTML = d.perKelas.length ? '<div class="table-wrap"><table><thead><tr><th scope=col>Kelas</th><th scope=col>Check-in</th><th scope=col>Rata-rata skor</th><th scope=col>Skor 1–2</th></tr></thead><tbody>' +
@@ -1560,9 +1560,9 @@
         var persen = f.target ? Math.round(f.terisi.length / f.target * 100) : 0;
         return "<li><div class=\"ajuan-kepala\"><div><h3>" + esc(f.judul) + "</h3><p>Untuk " + esc(f.sasaran) + (f.tenggat ? " · tenggat " + esc(tglPanjang(f.tenggat)) : "") + " · oleh " + esc(f.oleh) + "</p></div>" +
           '<span class="status-akun' + (f.aktif ? "" : " mati") + '">' + (f.aktif ? "Tampil di portal" : "Disembunyikan") + "</span></div>" +
-          '<div><p style="margin:0 0 6px;font-size:14px;color:#3B4568"><strong>' + f.terisi.length + "</strong> dari " + f.target + " siswa sasaran menandai sudah mengisi</p>" +
+          '<div><p style="margin:0 0 6px;font-size:14px;color:#3A4A5E"><strong>' + f.terisi.length + "</strong> dari " + f.target + " siswa sasaran menandai sudah mengisi</p>" +
           '<div class="progres"><span style="width:' + Math.min(100, persen) + '%"></span></div></div>' +
-          (f.terisi.length ? "<details><summary style=\"cursor:pointer;font-weight:700;color:#1D3FAE;font-size:14px\">Lihat siapa saja</summary><p class=\"muted\" style=\"margin:8px 0 0;font-size:14px\">" +
+          (f.terisi.length ? "<details><summary style=\"cursor:pointer;font-weight:700;color:#1565C0;font-size:14px\">Lihat siapa saja</summary><p class=\"muted\" style=\"margin:8px 0 0;font-size:14px\">" +
             f.terisi.map(function (x) { return esc(x.nama) + " (" + esc(x.kelas) + ")"; }).join(", ") + "</p></details>" : "") +
           '<div class="tombol-baris"><a class="btn-mini" style="display:inline-flex;align-items:center;text-decoration:none" href="' + esc(f.link) + '" target="_blank" rel="noopener">Buka formulir</a>' +
           '<button type="button" class="btn-mini" data-fm-aktif="' + i + '">' + (f.aktif ? "Sembunyikan dari portal" : "Tampilkan lagi") + "</button></div></li>";

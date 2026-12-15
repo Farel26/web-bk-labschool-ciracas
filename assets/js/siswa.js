@@ -6,7 +6,7 @@
   var KEY = "bk_siswa_sesi";
   var sesi = null;
   var $ = function (id) { return document.getElementById(id); };
-  var NAMA_TIPE = { R: ["Realistis", "#C2410C"], I: ["Investigatif", "#1D4ED8"], A: ["Artistik", "#7C3AED"], S: ["Sosial", "#15803D"], E: ["Wirausaha", "#B91C1C"], C: ["Konvensional", "#0F766E"] };
+  var NAMA_TIPE = { R: ["Realistis", "#C2410C"], I: ["Investigatif", "#1E90E9"], A: ["Artistik", "#7C3AED"], S: ["Sosial", "#15803D"], E: ["Wirausaha", "#B91C1C"], C: ["Konvensional", "#0F766E"] };
 
   function simpanSesi(s) { sesi = s; try { s ? sessionStorage.setItem(KEY, JSON.stringify(s)) : sessionStorage.removeItem(KEY); } catch (e) {} }
   function bacaSesi() { try { return JSON.parse(sessionStorage.getItem(KEY) || "null"); } catch (e) { return null; } }
@@ -335,7 +335,7 @@
       return '<li><div class="ajuan-kepala"><div><h3>' + esc(f.judul) + "</h3>" +
         (f.tenggat ? "<p" + (telat ? ' style="color:#A1260D;font-weight:700"' : "") + ">" + (telat ? "Lewat tenggat " : "Isi sebelum ") + esc(J.tglPanjang(f.tenggat)) + "</p>" : "") + "</div>" +
         (f.selesai ? '<span class="pill pill-selesai">Sudah diisi</span>' : "") + "</div>" +
-        (f.keterangan ? '<p style="margin:0;font-size:15px;color:#3B4568">' + esc(f.keterangan) + "</p>" : "") +
+        (f.keterangan ? '<p style="margin:0;font-size:15px;color:#3A4A5E">' + esc(f.keterangan) + "</p>" : "") +
         '<div class="tombol-baris" style="align-items:center"><a class="btn-solid" style="display:inline-flex;align-items:center;text-decoration:none;min-height:48px" href="' + esc(f.link) + '" target="_blank" rel="noopener">Buka formulir</a>' +
         '<label class="check" style="font-size:14px"><input type="checkbox" data-form="' + esc(f.id) + '"' + (f.selesai ? " checked" : "") + "> Aku sudah mengisinya</label></div></li>";
     }).join("");

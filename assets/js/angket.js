@@ -164,7 +164,7 @@
     function blok(huruf, arr, wajib) {
       return arr.map(function (q, k) {
         var id = "so-" + huruf + k;
-        return '<div class="ak-g2" style="padding: 14px 0; border-top: 1px solid #ECE8DA"><div class="field"><label for="' + id + '">' + huruf.toUpperCase() + (k + 1) + ". " + esc(q) + (wajib ? "" : ' <span class="muted" style="font-weight: 400">(boleh dikosongkan)</span>') + '</label><select id="' + id + '">' + pilihan(d[id]) + "</select></div>" +
+        return '<div class="ak-g2" style="padding: 14px 0; border-top: 1px solid #E3EAF2"><div class="field"><label for="' + id + '">' + huruf.toUpperCase() + (k + 1) + ". " + esc(q) + (wajib ? "" : ' <span class="muted" style="font-weight: 400">(boleh dikosongkan)</span>') + '</label><select id="' + id + '">' + pilihan(d[id]) + "</select></div>" +
           '<div class="field"><label for="' + id + 'x">Alasan</label><input id="' + id + 'x" type="text" maxlength="300" value="' + esc(d[id + "x"] || "") + '"></div></div>';
       }).join("");
     }
