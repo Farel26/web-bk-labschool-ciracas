@@ -60,7 +60,7 @@ var CEK_JENIS = { Curhat: 'Curhat', LaporanPerundungan: 'Laporan perundungan', K
  * saat web pertama kali dipanggil setelah Code.gs diperbarui. Data lama tidak diubah.
  * Kolom pertama setiap tab penting: "Waktu masuk" untuk kotak masuk, "ID" untuk catatan bernomor.
  */
-var SKEMA_VERSI = '2026-12-08-pembinaan-2';
+var SKEMA_VERSI = '2026-12-15-recap-1';
 var RUJUKAN_TAB = 'RujukanWaliKelas';
 var AKUN_WALI_TAB = 'AkunWaliKelas';
 var AKUN_SISWA_TAB = 'AkunSiswa';
@@ -92,7 +92,7 @@ var SKEMA = {
   AnggaranBK: ['ID', 'Waktu input', 'Tahun ajaran', 'Kebutuhan', 'Harga satuan', 'Jumlah', 'Satuan', 'Total', 'Keterangan', 'Diinput oleh'],
   TugasPembinaan: ['ID', 'Waktu input', 'Nama siswa', 'Kelas', 'Tugas pembinaan', 'Keterangan', 'Tenggat', 'Jam tenggat', 'Status',
     'Waktu dikumpulkan', 'Undangan kalender', 'ID acara kalender', 'Dibuat oleh', 'File tugas ID (jangan diubah)', 'Nama file tugas',
-    'Waktu unggah', 'Catatan guru']
+    'Waktu unggah', 'Catatan guru', 'ID RECAP', 'Paket pembinaan', 'LKPD']
 };
 var CHECKIN_TAB = 'CheckinEmosi', FORM_TAB = 'FormulirSiswa', FORM_ISI_TAB = 'FormulirTerisi', HASIL_TAB = 'HasilPsikotes', CHAT_TAB = 'PesanChat';
 
@@ -469,6 +469,8 @@ function guruApi_(q) {
     case 'daftarPembinaan': return daftarPembinaan_();
     case 'statusPembinaan': return statusPembinaan_(String(q.id || ''), String(q.status || ''), String(q.catatan || ''));
     case 'lihatFilePembinaan': return lihatFilePembinaan_(String(q.id || ''));
+    case 'drafRecap': return drafRecap_();
+    case 'putuskanRecap': return putuskanRecap_(u, q.data || {});
   }
   return { ok: false, error: 'Aksi tidak dikenal.' };
 }
@@ -3031,7 +3033,16 @@ function barisPembinaan_(t, row) {
     keterangan: teks_(sel_(t, row, 'Keterangan')), tenggat: tgl, jam: jam, status: st, terlambat: lewat,
     dikumpulkan: teks_(sel_(t, row, 'Waktu dikumpulkan')), oleh: teks_(sel_(t, row, 'Dibuat oleh')),
     file: !!teks_(sel_(t, row, 'File tugas ID (jangan diubah)')), namaFile: teks_(sel_(t, row, 'Nama file tugas')), unggah: unggah,
-    unggahTerlambat: unggahTelat, catatan: teks_(sel_(t, row, 'Catatan guru')) };
+    unggahTerlambat: unggahTelat, catatan: teks_(sel_(t, row, 'Catatan guru')),
+    lkpd: lkpdDaftar_(teks_(sel_(t, row, 'LKPD'))), paket: teks_(sel_(t, row, 'Paket pembinaan')), recap: !!teks_(sel_(t, row, 'ID RECAP')) };
+}
+
+// "Nama LKPD — https://drive..." per baris menjadi [{nama, url}]; hanya tautan https yang dipakai.
+function lkpdDaftar_(teks) {
+  return String(teks || '').split(/\n+/).map(function (b) {
+    var m = b.match(/^(.*?)\s+\u2014\s+(https:\/\/\S+)\s*$/);
+    return m ? { nama: m[1].trim(), url: m[2] } : (b.trim() ? { nama: b.trim(), url: '' } : null);
+  }).filter(Boolean).slice(0, 10);
 }
 
 function daftarPembinaan_() {
@@ -3055,6 +3066,7 @@ function pembinaanUntuk_(nama, kelas) {
     var x = barisPembinaan_(t, row);
     if (x.status === 'Dibatalkan') return;
     delete x.oleh;
+    if (n) delete x.paket; // siswa cukup melihat tugas, keterangan, dan LKPD
     out.push(x);
   });
   return out.sort(function (a, b) {
@@ -3088,7 +3100,132 @@ function statusPembinaan_(id, status, catatan) {
       if (status === PEMBINAAN_STATUS[2]) tulisSel_(a.t, a.baris, 'ID acara kalender', '');
     } catch (err) { pesan = 'Status tersimpan, tetapi acara kalender belum ikut diperbarui.'; }
   }
+  var idRecap = teks_(sel_(a.t, a.row, 'ID RECAP'));
+  if (idRecap && lama !== status) {
+    var stR = status === PEMBINAAN_STATUS[1] ? 'Selesai' : status === PEMBINAAN_STATUS[2] ? 'Dibatalkan' : 'Disetujui';
+    try { tulisRecap_(idRecap, { 'Status': stR }); } catch (err) { pesan = (pesan ? pesan + ' ' : '') + 'Status di RECAP COUNSELING belum ikut diperbarui.'; }
+  }
   return { ok: true, pesan: pesan };
+}
+
+/* ================= Sambungan ke RECAP COUNSELING =================
+ * Draf pembinaan dibuat otomatis di spreadsheet RECAP COUNSELING (tab "Tugas Pembinaan").
+ * Guru BK memutuskan draf di web; hasilnya ditulis balik ke RECAP dan, bila disetujui,
+ * menjadi tugas pembinaan web (undangan kalender + unggah PDF siswa). */
+var RECAP_ID = '1widPoh5kw-9HJrHutGU4FWXVExCFNeLiV8XkQL9kONE';
+var RECAP_TAB = 'Tugas Pembinaan';
+var RECAP_TINGKAT = ['Ringan', 'Sedang', 'Berat'];
+
+function tabelRecap_() {
+  var sh = SpreadsheetApp.openById(RECAP_ID).getSheetByName(RECAP_TAB);
+  if (!sh) throw new Error('Tab "' + RECAP_TAB + '" belum ada di RECAP COUNSELING.');
+  var v = sh.getDataRange().getValues(), h = v.shift().map(function (x) { return String(x).trim(); });
+  return { sh: sh, h: h, rows: v, i: function (k) { return h.indexOf(k); } };
+}
+function tglRecap_(v) {
+  if (isDate_(v)) return Utilities.formatDate(v, TZ, 'yyyy-MM-dd');
+  var s = String(v || '').trim(), m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  return m ? m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2) : '';
+}
+function tulisRecap_(id, nilai) {
+  var t = tabelRecap_(), iId = t.i('ID');
+  for (var r = 0; r < t.rows.length; r++) {
+    if (String(t.rows[r][iId]) !== id) continue;
+    Object.keys(nilai).forEach(function (k) { var c = t.i(k); if (c >= 0) t.sh.getRange(r + 2, c + 1).setValue(nilai[k]); });
+    return true;
+  }
+  throw new Error('Baris RECAP tidak ditemukan.');
+}
+
+// Nama di RECAP kadang ditulis singkat/berbeda ejaan: cari nama resmi di Data siswa pada kelas yang sama.
+function cocokNama_(nama, kelas, siswa) {
+  var k = normKelas_(kelas), n = norm_(nama), sekelas = siswa.filter(function (s) { return normKelas_(s.kelas) === k; });
+  var persis = sekelas.filter(function (s) { return norm_(s.nama) === n; })[0];
+  if (persis) return { nama: persis.nama, calon: [] };
+  var kata = n.split(' ').filter(function (w) { return w.length > 1; });
+  var calon = sekelas.map(function (s) {
+    var sn = norm_(s.nama), skor = 0;
+    kata.forEach(function (w) { if ((' ' + sn + ' ').indexOf(' ' + w + ' ') >= 0) skor += 2; else if (sn.indexOf(w) >= 0) skor += 1; });
+    return { nama: s.nama, skor: skor };
+  }).filter(function (c) { return c.skor > 0; }).sort(function (a, b) { return b.skor - a.skor; });
+  return { nama: '', calon: calon.slice(0, 5).map(function (c) { return c.nama; }), semua: calon.length ? [] : sekelas.map(function (s) { return s.nama; }) };
+}
+
+function drafRecap_() {
+  var t;
+  try { t = tabelRecap_(); } catch (err) { return { ok: false, error: 'RECAP COUNSELING belum bisa dibuka: ' + String(err.message || err).slice(0, 120) }; }
+  var g = function (row, k) { var c = t.i(k); return c < 0 ? '' : row[c]; };
+  var siswa = dataSiswa_(), hariIni = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd'), out = [], putus = 0;
+  t.rows.forEach(function (row) {
+    var id = teks_(g(row, 'ID')); if (!id) return;
+    var st = teks_(g(row, 'Status'));
+    if (st !== 'Draf') { if (st) putus++; return; }
+    var nama = teks_(g(row, 'Nama siswa')), kelas = teks_(g(row, 'Kelas')), cocok = cocokNama_(nama, kelas, siswa);
+    var usul = tglRecap_(g(row, 'Tenggat usulan'));
+    out.push({ id: id, nama: nama, kelas: kelas, namaWeb: cocok.nama, calon: cocok.calon, semua: cocok.semua || [],
+      tanggal: tglRecap_(g(row, 'Tanggal kejadian')) || teks_(g(row, 'Tanggal kejadian')), kode: teks_(g(row, 'Kode')),
+      jenis: teks_(g(row, 'Jenis pelanggaran')), baris: teks_(g(row, 'Baris')), ke: teks_(g(row, 'Kejadian ke-')),
+      tingkatUsul: teks_(g(row, 'Tingkat usulan')), tingkat: teks_(g(row, 'Tingkat')) || teks_(g(row, 'Tingkat usulan')),
+      paket: teks_(g(row, 'Paket pembinaan')), lkpd: lkpdDaftar_(teks_(g(row, 'LKPD'))), durasi: teks_(g(row, 'Durasi')),
+      pemantau: teks_(g(row, 'Pemantau')), tenggatUsul: usul, usulLewat: !!usul && usul < hariIni,
+      catatan: teks_(g(row, 'Catatan sistem')) });
+  });
+  return { ok: true, items: out, diputuskan: putus };
+}
+
+function putuskanRecap_(u, d) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var id = String(d.id || ''), aksi = String(d.aksi || ''), alasan = clean_(String(d.alasan || '').trim().slice(0, 500));
+    var t = tabelRecap_(), iId = t.i('ID'), r = -1;
+    for (var i = 0; i < t.rows.length; i++) if (String(t.rows[i][iId]) === id) { r = i; break; }
+    if (r < 0) return { ok: false, error: 'Draf tidak ditemukan di RECAP COUNSELING.' };
+    var row = t.rows[r], g = function (k) { var c = t.i(k); return c < 0 ? '' : row[c]; };
+    if (teks_(g('Status')) !== 'Draf') return { ok: false, error: 'Draf ini sudah diputuskan (' + teks_(g('Status')) + ').' };
+    var kini = new Date();
+    if (aksi === 'tolak') {
+      if (!alasan) return { ok: false, error: 'Tulis alasan penolakan.' };
+      tulisRecap_(id, { 'Status': 'Ditolak', 'Disetujui oleh': u.nama, 'Waktu keputusan': kini, 'Alasan perubahan/penolakan': alasan, 'Catatan sistem': 'Ditolak lewat web BK.' });
+      return { ok: true };
+    }
+    if (aksi !== 'setujui') return { ok: false, error: 'Aksi tidak dikenal.' };
+    var kelas = normKelas_(g('Kelas')), nama = rapiNama_(d.nama);
+    if (!dataSiswa_().some(function (s) { return norm_(s.nama) === norm_(nama) && normKelas_(s.kelas) === kelas; }))
+      return { ok: false, error: 'Pilih nama siswa sesuai Data siswa kelas ' + kelas + '.' };
+    var tingkat = RECAP_TINGKAT.indexOf(d.tingkat) >= 0 ? d.tingkat : '';
+    if (!tingkat) return { ok: false, error: 'Pilih tingkat.' };
+    var usul = tglRecap_(g('Tenggat usulan')), tenggat = String(d.tenggat || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(tenggat)) return { ok: false, error: 'Isi tenggat.' };
+    var hariIni = Utilities.formatDate(kini, TZ, 'yyyy-MM-dd');
+    var alasanOtomatis = [];
+    if (tenggat !== usul && usul && usul < hariIni) alasanOtomatis.push('Tenggat usulan (' + usul + ') sudah lewat saat disetujui.');
+    if (tenggat !== usul && !usul) alasanOtomatis.push('Paket tidak punya tenggat usulan.');
+    var perluAlasan = (tingkat !== teks_(g('Tingkat usulan'))) || (tenggat !== usul && !alasanOtomatis.length);
+    if (perluAlasan && !alasan) return { ok: false, error: 'Tulis alasan karena tingkat atau tenggat berbeda dari usulan.' };
+    var semuaAlasan = [alasan].concat(alasanOtomatis).filter(String).join(' ');
+    var jenis = teks_(g('Jenis pelanggaran')), lkpd = teks_(g('LKPD')), pemantau = teks_(g('Pemantau'));
+    var ket = 'Tingkat ' + tingkat + (pemantau ? ' · dipantau ' + pemantau : '') + '. Kerjakan tugas dan LKPD di bawah, lalu kumpulkan sebagai PDF.';
+    var hasil = simpanPembinaan_(u, { nama: nama, kelas: kelas, tugas: 'Pembinaan: ' + jenis, keterangan: ket, tenggat: tenggat,
+      jam: /^\d{2}:\d{2}$/.test(String(d.jam || '')) ? d.jam : '14:00', kirimWali: true, kirimSiswa: true });
+    if (!hasil.ok) return hasil;
+    var a = cariBaris_(PEMBINAAN_TAB, 'ID', hasil.id);
+    if (a) {
+      tulisSel_(a.t, a.baris, 'ID RECAP', id);
+      tulisSel_(a.t, a.baris, 'Paket pembinaan', teks_(g('Paket pembinaan')).slice(0, 4000));
+      tulisSel_(a.t, a.baris, 'LKPD', lkpd.slice(0, 4000));
+    }
+    try {
+      tulisRecap_(id, { 'Tingkat': tingkat, 'Tenggat': Utilities.parseDate(tenggat, TZ, 'yyyy-MM-dd'), 'Status': 'Disetujui',
+        'Disetujui oleh': u.nama, 'Waktu keputusan': kini, 'Alasan perubahan/penolakan': semuaAlasan,
+        'Catatan sistem': 'Tugas web BK ' + hasil.id + (nama !== teks_(g('Nama siswa')) ? ' (nama web: ' + nama + ')' : '') });
+    } catch (err) {
+      hasil.pesanRecap = 'Tugas web tersimpan, tetapi RECAP belum ikut diperbarui. Ubah statusnya manual di RECAP.';
+    }
+    return hasil;
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 // Siswa mengumpulkan tugas pembinaan sebagai PDF (maks 10 MB). File disimpan privat di folder

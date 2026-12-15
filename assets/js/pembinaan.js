@@ -132,8 +132,7 @@
   function waktu(w) { return w ? tglPanjang(w.slice(0, 10)) + (w.length > 10 ? " pukul " + w.slice(11, 16) : "") : ""; }
   function tombol(x, st, label) { return '<button type="button" class="btn-mini" data-pb="' + esc(x.id) + '" data-st="' + st + '">' + label + "</button>"; }
   function gambarDaftar() {
-    var perlu = DATA.filter(function (x) { return x.terlambat || x.status === "Menunggu dicek"; }).length;
-    var b = $("badge-pembinaan"); if (b) { b.hidden = !perlu; b.textContent = perlu; }
+    gambarBadge();
     var list = DATA.filter(cocok), box = $("pembinaan-list");
     if (!list.length) {
       box.innerHTML = '<div class="kosong"><strong>' + ({ aktif: "Semua tugas pembinaan sudah selesai.", dicek: "Tidak ada kiriman PDF yang menunggu dicek.", lewat: "Tidak ada tugas yang lewat tenggat.", selesai: "Belum ada tugas yang diterima." }[filter] || "Belum ada tugas pembinaan.") +
@@ -156,6 +155,7 @@
       else aksi += tombol(x, "Belum dikumpulkan", "Buka lagi");
       return "<li><div class=\"ajuan-kepala\"><div><h3>" + esc(x.nama) + " · " + esc(x.kelas) + "</h3><p>" + esc(x.tugas) + "</p></div>" + pill + "</div>" +
         (x.keterangan ? '<p style="margin:0;font-size:14px;color:#3A4A5E">' + esc(x.keterangan) + "</p>" : "") +
+        (x.paket || (x.lkpd && x.lkpd.length) ? '<details><summary style="cursor:pointer;font-weight:600">Paket pembinaan dan LKPD' + (x.recap ? " (dari RECAP)" : "") + '</summary><p style="margin:8px 0 0;white-space:pre-wrap;font-size:14px;color:#3A4A5E">' + esc(x.paket) + "</p>" + lkpdHtml(x.lkpd) + "</details>" : "") +
         (x.unggah ? '<p style="margin:0;font-size:14px;color:#1565C0">PDF diunggah siswa: <strong>' + esc(x.namaFile || "tugas.pdf") + "</strong> · " + esc(waktu(x.unggah)) +
           (x.unggahTerlambat ? ' <span style="color:#A1260D;font-weight:700">(setelah tenggat)</span>' : "") + "</p>" : "") +
         (x.catatan ? '<p style="margin:0;font-size:14px;color:#3A4A5E"><strong>Catatan untuk siswa:</strong> ' + esc(x.catatan) + "</p>" : "") +
@@ -207,6 +207,84 @@
     }).catch(function () {}).finally(function () { sibuk(b, false); });
   });
 
+  /* ---------- Draf dari RECAP COUNSELING ---------- */
+  var RECAP = [], recapPutus = 0;
+  function statusRecap(msg, type) { var el = $("recap-status"); el.textContent = msg || ""; el.className = "form-status" + (type ? " " + type : ""); }
+  function muatRecap() {
+    var box = $("recap-list");
+    if (!RECAP.length) box.innerHTML = '<p class="muted">Memuat draf dari RECAP COUNSELING…</p>';
+    return api("drafRecap").then(function (d) {
+      if (!d.ok) { box.innerHTML = '<p class="form-status err">' + esc(d.error) + "</p>"; return; }
+      RECAP = d.items || []; recapPutus = d.diputuskan || 0; gambarRecap(); gambarBadge();
+    }).catch(function (err) { if (err.message !== "auth") box.innerHTML = '<p class="muted">Gagal memuat draf. Coba lagi.</p>'; });
+  }
+  function opsi(arr, pilih) { return arr.map(function (v) { return '<option' + (v === pilih ? " selected" : "") + ">" + esc(v) + "</option>"; }).join(""); }
+  function lkpdHtml(arr) {
+    if (!arr || !arr.length) return "";
+    return '<p style="margin:8px 0 4px;font-weight:700">LKPD</p><ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px">' + arr.map(function (l) {
+      return "<li>" + (l.url ? '<a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.nama) + "</a>" : esc(l.nama)) + "</li>";
+    }).join("") + "</ul>";
+  }
+  function gambarRecap() {
+    var box = $("recap-list");
+    if (!RECAP.length) {
+      box.innerHTML = '<div class="kosong"><strong>Tidak ada draf yang menunggu keputusan.</strong><span>' + (recapPutus ? recapPutus + " draf sudah diputuskan. " : "") + "Draf baru muncul otomatis setiap ada kasus pelanggaran di RECAP COUNSELING.</span></div>";
+      return;
+    }
+    box.innerHTML = '<p class="muted" style="margin:0 0 8px">' + RECAP.length + " draf menunggu keputusan" + (recapPutus ? " · " + recapPutus + " sudah diputuskan" : "") + '.</p><ul class="daftar-ajuan">' + RECAP.map(function (x, i) {
+      var namaPilih = x.namaWeb
+        ? '<input type="hidden" data-r="nama" value="' + esc(x.namaWeb) + '">'
+        : '<div class="field"><label for="rc-nama-' + i + '">Nama di Data siswa</label><select id="rc-nama-' + i + '" data-r="nama"><option value="">Pilih nama</option>' +
+          (x.calon.length ? opsi(x.calon) : "") + (x.semua.length ? opsi(x.semua) : "") + '</select><span class="hint">Di RECAP tertulis “' + esc(x.nama) + "”. Pilih nama resminya agar tugas sampai ke akun yang benar.</span></div>";
+      var tenggatAwal = x.usulLewat ? "" : x.tenggatUsul;
+      var usulTeks = x.tenggatUsul ? "Usulan " + tglPanjang(x.tenggatUsul) + (x.usulLewat ? " (sudah lewat; isi tanggal baru)" : "") : "Paket ini tanpa tenggat usulan; isi sendiri";
+      return '<li data-recap="' + esc(x.id) + '"><div class="ajuan-kepala"><div><h3>' + esc(x.namaWeb || x.nama) + " · " + esc(x.kelas) + "</h3><p>" + esc(x.jenis) + " (" + esc(x.kode) + ")" +
+        (x.baris === "Pelanggaran lain" ? " · pelanggaran lain" : "") + (x.ke ? " · kejadian ke-" + esc(x.ke) : "") + (x.tanggal ? " · " + esc(/^\d{4}-/.test(x.tanggal) ? tglPanjang(x.tanggal) : x.tanggal) : "") +
+        '</p></div><span class="pill wait">Usulan ' + esc(x.tingkatUsul || "-") + "</span></div>" +
+        (x.catatan ? '<p class="rg-warnbox" style="margin:0">' + esc(x.catatan) + "</p>" : "") + namaPilih +
+        '<div class="g3f"><div class="field"><label for="rc-tk-' + i + '">Tingkat</label><select id="rc-tk-' + i + '" data-r="tingkat">' + opsi(["Ringan", "Sedang", "Berat"], x.tingkat) + "</select></div>" +
+        '<div class="field"><label for="rc-tg-' + i + '">Tenggat</label><input id="rc-tg-' + i + '" type="date" data-r="tenggat" value="' + esc(tenggatAwal) + '" min="' + isoHari(new Date()) + '"><span class="hint">' + esc(usulTeks) + "</span></div>" +
+        '<div class="field"><label for="rc-jam-' + i + '">Jam</label><input id="rc-jam-' + i + '" type="time" data-r="jam" value="14:00"></div></div>' +
+        '<details><summary style="cursor:pointer;font-weight:600">Paket pembinaan' + (x.durasi ? " · " + esc(x.durasi) : "") + (x.pemantau ? " · dipantau " + esc(x.pemantau) : "") + "</summary>" +
+        '<p style="margin:8px 0 0;white-space:pre-wrap;font-size:14px;color:#3A4A5E">' + esc(x.paket || "Paket belum ada di Data Paket.") + "</p>" + lkpdHtml(x.lkpd) + "</details>" +
+        '<div class="field"><label for="rc-al-' + i + '">Alasan (wajib bila tingkat/tenggat diubah atau draf ditolak)</label><textarea id="rc-al-' + i + '" data-r="alasan" rows="2" maxlength="500"></textarea></div>' +
+        '<div class="tombol-baris"><button type="button" class="btn-solid" data-recap-aksi="setujui">Setujui dan kirim</button><button type="button" class="btn-line" data-recap-aksi="tolak">Tolak</button></div></li>';
+    }).join("") + "</ul>";
+  }
+  $("recap-muat").addEventListener("click", muatRecap);
+  $("recap-list").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-recap-aksi]"); if (!b) return;
+    var li = b.closest("[data-recap]"), id = li.dataset.recap, x = RECAP.filter(function (y) { return y.id === id; })[0];
+    var ambil = function (k) { var el = li.querySelector('[data-r="' + k + '"]'); return el ? String(el.value || "").trim() : ""; };
+    var aksi = b.dataset.recapAksi, data = { id: id, aksi: aksi, nama: ambil("nama"), tingkat: ambil("tingkat"), tenggat: ambil("tenggat"), jam: ambil("jam"), alasan: ambil("alasan") };
+    var fokus = function (k) { var el = li.querySelector('[data-r="' + k + '"]'); if (el) { el.setAttribute("aria-invalid", "true"); el.focus(); } };
+    if (aksi === "tolak") {
+      if (!data.alasan) { statusRecap("Tulis alasan penolakan untuk " + x.nama + ".", "err"); fokus("alasan"); return; }
+    } else {
+      if (!data.nama) { statusRecap("Pilih nama siswa yang sesuai Data siswa.", "err"); fokus("nama"); return; }
+      if (!data.tenggat) { statusRecap("Isi tenggat untuk " + x.nama + ".", "err"); fokus("tenggat"); return; }
+      if (new Date(data.tenggat + "T" + (data.jam || "14:00")) < new Date()) { statusRecap("Tenggat sudah lewat. Pilih tanggal yang akan datang.", "err"); fokus("tenggat"); return; }
+      var beda = data.tingkat !== x.tingkatUsul || (x.tenggatUsul && !x.usulLewat && data.tenggat !== x.tenggatUsul);
+      if (beda && !data.alasan) { statusRecap("Tulis alasan karena tingkat atau tenggat berbeda dari usulan.", "err"); fokus("alasan"); return; }
+    }
+    li.querySelectorAll("button").forEach(function (y) { y.disabled = true; });
+    sibuk(b, true, aksi === "tolak" ? "Menolak…" : "Mengirim…"); statusRecap("");
+    api("putuskanRecap", { data: data }).then(function (d) {
+      if (!d.ok) { statusRecap(d.error, "err"); return; }
+      var msg = aksi === "tolak" ? "Draf " + x.nama + " ditolak dan tercatat di RECAP." :
+        "Tugas " + (data.nama || x.nama) + " dikirim (" + d.id + ") dan tercatat di RECAP." + (d.kalender ? " Undangan kalender ke " + d.undangan.length + " orang." : " " + (d.pesanKalender || ""));
+      if (d.pesanRecap) msg += " " + d.pesanRecap;
+      statusRecap(msg, d.pesanRecap ? "err" : "ok");
+      RECAP = RECAP.filter(function (y) { return y.id !== id; }); recapPutus++; gambarRecap(); gambarBadge();
+      if (aksi !== "tolak") muatDaftar();
+    }).catch(function (err) { if (err.message !== "auth") statusRecap("Koneksi bermasalah. Coba lagi.", "err"); })
+      .finally(function () { sibuk(b, false); li.querySelectorAll("button").forEach(function (y) { y.disabled = false; }); });
+  });
+  function gambarBadge() {
+    var perlu = DATA.filter(function (x) { return x.terlambat || x.status === "Menunggu dicek"; }).length + RECAP.length;
+    var b = $("badge-pembinaan"); if (b) { b.hidden = !perlu; b.textContent = perlu; }
+  }
+
   window.BK_PANEL = window.BK_PANEL || {};
   window.BK_PANEL.pembinaan = function () {
     try { sesi = JSON.parse(sessionStorage.getItem(KEY) || "null"); } catch (e) { sesi = null; }
@@ -216,11 +294,12 @@
       var t = new Date(); t.setDate(t.getDate() + 3);
       if (!$("pb-tenggat").value) $("pb-tenggat").value = isoHari(t);
       $("pb-tenggat").min = isoHari(new Date());
-      muatSiswa(); muatDaftar();
-    } else muatDaftar();
+      muatSiswa(); muatDaftar(); muatRecap();
+    } else { muatDaftar(); muatRecap(); }
   };
   (window.BK_PANEL_RESET = window.BK_PANEL_RESET || []).push(function () {
-    dimulai = false; SISWA = null; DATA = []; filter = "aktif"; penerima = null;
+    dimulai = false; SISWA = null; DATA = []; RECAP = []; recapPutus = 0; filter = "aktif"; penerima = null;
+    $("recap-list").innerHTML = ""; statusRecap("");
     $("pembinaan-list").innerHTML = ""; $("form-pembinaan").reset(); gambarPenerima(null); status("");
     $("pb-nama").disabled = true;
     var b = $("badge-pembinaan"); if (b) b.hidden = true;
