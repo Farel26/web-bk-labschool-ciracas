@@ -209,7 +209,7 @@ form[hidden]{display:none !important}
 .dash-panel[hidden]{display:none}
 .dash-h{margin:0;font-family:Rubik,sans-serif;font-weight:800;font-size:22px;color:#0B2545}
 .g3f{display:grid;grid-template-columns:1fr 1.4fr 0.8fr;gap:16px}
-.btn-mini{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid #C9D9E8;background:#FFFFFF;color:#1565C0;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.btn-mini{min-height:40px;white-space:nowrap;text-align:center;justify-content:center;padding:0 14px;border-radius:999px;border:1.5px solid #C9D9E8;background:#FFFFFF;color:#1565C0;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
 #surat-cetak{display:none}
 @media (max-width: 700px){.g3f{grid-template-columns:1fr}}
 @media print{

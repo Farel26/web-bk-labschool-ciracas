@@ -970,7 +970,7 @@
         d.items.map(function (x) {
           return "<tr><td>" + esc(x.tanggal ? tglPanjang(x.tanggal) : "-") + "</td><td>" + esc(x.nama) + " (" + esc(x.kelas) + ")<br><span class=muted>" + esc([x.jk, x.usia && x.usia + " th"].filter(Boolean).join(", ")) + "</span></td><td>" + hurufKode(x.kodeMinat) + (x.seri ? '<br><span class="muted">ada skor seri</span>' : "") +
             "</td><td>" + ["R", "I", "A", "S", "E", "C"].map(function (k) { return x.skor[k]; }).join("-") + "</td><td>" + esc([x.rencana, x.cita].filter(Boolean).join(" · ") || "-") +
-            '</td><td><a class="btn-mini" style="display:inline-flex;align-items:center;text-decoration:none" target="_blank" rel="noopener" href="tes-minat.html?kode=' + encodeURIComponent(x.kode) + '">Lihat hasil</a></td></tr>';
+            '</td><td style="text-align:center;vertical-align:middle"><a class="btn-mini" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none" target="_blank" rel="noopener" href="tes-minat.html?kode=' + encodeURIComponent(x.kode) + '">Lihat hasil</a></td></tr>';
         }).join("") + "</tbody></table></div>";
     }).catch(function (err) { if (err.message !== "auth") box.innerHTML = '<p class="muted">Gagal memuat. Coba lagi.</p>'; });
   }
