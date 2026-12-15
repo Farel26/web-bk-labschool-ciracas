@@ -959,3 +959,9 @@ tr.rg-pick:focus{outline:2px solid #A9D2F5;outline-offset:-2px}
 /* Logo BK di header: di layar sempit tulisan "Bimbingan dan Konseling" disembunyikan (logo sudah mewakili) */
 .site-header a[aria-label]>span:last-child{white-space:nowrap}
 @media (max-width: 640px){.site-header a[aria-label]>span:last-child{display:none !important}.site-header a[aria-label]{gap:12px !important}}
+
+/* Tabel hasil tes minat */
+.tbl-minat td,.tbl-minat th{vertical-align:middle}
+.tbl-minat .nw{white-space:nowrap}
+.tbl-minat td.aksi{text-align:center;white-space:nowrap;width:1%}
+.tbl-minat td:nth-child(4){font-variant-numeric:tabular-nums}
