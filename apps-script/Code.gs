@@ -60,7 +60,7 @@ var CEK_JENIS = { Curhat: 'Curhat', LaporanPerundungan: 'Laporan perundungan', K
  * saat web pertama kali dipanggil setelah Code.gs diperbarui. Data lama tidak diubah.
  * Kolom pertama setiap tab penting: "Waktu masuk" untuk kotak masuk, "ID" untuk catatan bernomor.
  */
-var SKEMA_VERSI = '2026-12-15-recap-1';
+var SKEMA_VERSI = '2026-12-15-recap-2';
 var RUJUKAN_TAB = 'RujukanWaliKelas';
 var AKUN_WALI_TAB = 'AkunWaliKelas';
 var AKUN_SISWA_TAB = 'AkunSiswa';
@@ -92,7 +92,7 @@ var SKEMA = {
   AnggaranBK: ['ID', 'Waktu input', 'Tahun ajaran', 'Kebutuhan', 'Harga satuan', 'Jumlah', 'Satuan', 'Total', 'Keterangan', 'Diinput oleh'],
   TugasPembinaan: ['ID', 'Waktu input', 'Nama siswa', 'Kelas', 'Tugas pembinaan', 'Keterangan', 'Tenggat', 'Jam tenggat', 'Status',
     'Waktu dikumpulkan', 'Undangan kalender', 'ID acara kalender', 'Dibuat oleh', 'File tugas ID (jangan diubah)', 'Nama file tugas',
-    'Waktu unggah', 'Catatan guru', 'ID RECAP', 'Paket pembinaan', 'LKPD']
+    'Waktu unggah', 'Catatan guru', 'ID RECAP', 'Paket pembinaan', 'LKPD', 'Tindakan guru']
 };
 var CHECKIN_TAB = 'CheckinEmosi', FORM_TAB = 'FormulirSiswa', FORM_ISI_TAB = 'FormulirTerisi', HASIL_TAB = 'HasilPsikotes', CHAT_TAB = 'PesanChat';
 
@@ -3057,7 +3057,8 @@ function barisPembinaan_(t, row) {
     dikumpulkan: teks_(sel_(t, row, 'Waktu dikumpulkan')), oleh: teks_(sel_(t, row, 'Dibuat oleh')),
     file: !!teks_(sel_(t, row, 'File tugas ID (jangan diubah)')), namaFile: teks_(sel_(t, row, 'Nama file tugas')), unggah: unggah,
     unggahTerlambat: unggahTelat, catatan: teks_(sel_(t, row, 'Catatan guru')),
-    lkpd: lkpdDaftar_(teks_(sel_(t, row, 'LKPD'))), paket: teks_(sel_(t, row, 'Paket pembinaan')), recap: !!teks_(sel_(t, row, 'ID RECAP')) };
+    lkpd: lkpdDaftar_(teks_(sel_(t, row, 'LKPD'))), paket: teks_(sel_(t, row, 'Paket pembinaan')), tindakan: teks_(sel_(t, row, 'Tindakan guru')),
+    recap: !!teks_(sel_(t, row, 'ID RECAP')) };
 }
 
 // "Nama LKPD — https://drive..." per baris menjadi [{nama, url}]; hanya tautan https yang dipakai.
@@ -3089,6 +3090,7 @@ function pembinaanUntuk_(nama, kelas) {
     var x = barisPembinaan_(t, row);
     if (x.status === 'Dibatalkan') return;
     delete x.oleh;
+    if (n) delete x.tindakan; // tindakan guru/wali kelas tidak ditampilkan ke siswa
     out.push(x);
   });
   return out.sort(function (a, b) {
@@ -3173,6 +3175,31 @@ function cocokNama_(nama, kelas, siswa) {
   return { nama: '', calon: calon.slice(0, 5).map(function (c) { return c.nama; }), semua: calon.length ? [] : sekelas.map(function (s) { return s.nama; }) };
 }
 
+// Butir paket dipetakan otomatis: LKPD mana yang dipakai butir itu, dan apakah butir itu tindakan guru/wali kelas
+// (dicatat, pemanggilan orang tua, HP disita, dst.) atau tugas yang dikerjakan siswa.
+var STOP_LKPD = ['lembar','lkpd','dan','kerja','form','siswa','setelah','untuk','yang','di','ke','dengan','versi','sesuai','pelanggaran','dari','the'];
+function normTeks_(s) { return String(s || '').toLowerCase().replace(/\(l-\d+\)/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim(); }
+function cocokLkpd_(butir, nama) {
+  var b = ' ' + normTeks_(butir) + ' ', n = normTeks_(nama);
+  if (n.length > 6 && b.indexOf(' ' + n + ' ') >= 0) return true;
+  var tok = n.split(' ').filter(function (w) { return w.length > 2 && STOP_LKPD.indexOf(w) < 0; });
+  if (tok.length < 2) return false;
+  var kena = tok.filter(function (w) { return b.indexOf(' ' + w + ' ') >= 0; }).length;
+  return kena / tok.length >= 0.75;
+}
+var RE_GURU = /^(no\.?\s*[\d&\s]+\s*)?(dicatat|ditegur|teguran|pemanggilan|pemantauan|masuk kelas setelah izin|koordinasi)|disita|dipisah|dibatasi|pencabutan|pembekuan|time-out|sidang|dihubungi|dilaporkan|disimpan|dikembalikan ke orang tua|interaksi sosial/i;
+var RE_SISWA = /^(no\.?\s*[\d&\s]+\s*)?(mengganti|menulis|membuat|surat|lembar|lkpd|wajib|merangkum|mengkaji|kultum|piket|membantu|meminta maaf|melengkapi|absensi|presentasi|volunteering|proyek|catatan|rencana|form)/i;
+function petaButir_(paket, lkpd) {
+  var out = [], judul = '', ada = {};
+  String(paket || '').split(/\n/).forEach(function (b) {
+    b = b.trim(); if (!b) return;
+    if (!/^[•\-*]/.test(b)) { judul = b.replace(/:\s*$/, ''); return; }
+    var t = b.replace(/^[•\-*]\s*/, '').trim(); if (!t || ada[t]) return; ada[t] = 1;
+    out.push({ teks: t, judul: judul, guru: RE_GURU.test(t) && !RE_SISWA.test(t), lkpd: (lkpd || []).filter(function (l) { return cocokLkpd_(t, l.nama); }).map(function (l) { return l.nama; }) });
+  });
+  return out;
+}
+
 function drafRecap_() {
   var t;
   try { t = tabelRecap_(); } catch (err) { return { ok: false, error: 'RECAP COUNSELING belum bisa dibuka: ' + String(err.message || err).slice(0, 120) }; }
@@ -3189,6 +3216,7 @@ function drafRecap_() {
       jenis: teks_(g(row, 'Jenis pelanggaran')), baris: teks_(g(row, 'Baris')), ke: teks_(g(row, 'Kejadian ke-')),
       tingkatUsul: teks_(g(row, 'Tingkat usulan')), tingkat: teks_(g(row, 'Tingkat')) || teks_(g(row, 'Tingkat usulan')),
       paket: teks_(g(row, 'Paket pembinaan')), lkpd: lkpdDaftar_(teks_(g(row, 'LKPD'))), durasi: teks_(g(row, 'Durasi')),
+      butir: petaButir_(teks_(g(row, 'Paket pembinaan')), lkpdDaftar_(teks_(g(row, 'LKPD')))),
       pemantau: teks_(g(row, 'Pemantau')), tenggatUsul: usul, usulLewat: !!usul && usul < hariIni,
       catatan: teks_(g(row, 'Catatan sistem')) });
   });
@@ -3235,7 +3263,9 @@ function putuskanRecap_(u, d) {
     if (!butir.length && !lkpdPilih.length) return { ok: false, error: 'Pilih minimal satu butir tugas atau LKPD dari paket.' };
     var jenis = teks_(g('Jenis pelanggaran')), pemantau = teks_(g('Pemantau'));
     var lkpd = lkpdPilih.map(function (l) { return l.nama + (l.url ? ' \u2014 ' + l.url : ''); }).join('\n');
-    var paketPilih = butir.map(function (b) { return '\u2022 ' + b; }).join('\n');
+    var peta = {}; petaButir_(paketAsli, []).forEach(function (p) { peta[p.teks] = p.guru; });
+    var paketPilih = butir.filter(function (b) { return !peta[b]; }).map(function (b) { return '\u2022 ' + b; }).join('\n');
+    var tindakan = butir.filter(function (b) { return peta[b]; }).map(function (b) { return '\u2022 ' + b; }).join('\n');
     var ket = 'Tingkat ' + tingkat + (pemantau ? ' · dipantau ' + pemantau : '') + '. Kerjakan tugas yang dipilih guru BK dan LKPD di bawah, lalu kumpulkan sebagai PDF.';
     var hasil = simpanPembinaan_(u, { nama: nama, kelas: kelas, tugas: 'Pembinaan: ' + jenis, keterangan: ket, tenggat: tenggat,
       jam: /^\d{2}:\d{2}$/.test(String(d.jam || '')) ? d.jam : '14:00', kirimWali: true, kirimSiswa: true });
@@ -3245,11 +3275,12 @@ function putuskanRecap_(u, d) {
       tulisSel_(a.t, a.baris, 'ID RECAP', id);
       tulisSel_(a.t, a.baris, 'Paket pembinaan', paketPilih.slice(0, 4000));
       tulisSel_(a.t, a.baris, 'LKPD', lkpd.slice(0, 4000));
+      tulisSel_(a.t, a.baris, 'Tindakan guru', tindakan.slice(0, 4000));
     }
     try {
       tulisRecap_(id, { 'Tingkat': tingkat, 'Tenggat': Utilities.parseDate(tenggat, TZ, 'yyyy-MM-dd'), 'Status': 'Disetujui',
         'Disetujui oleh': u.nama, 'Waktu keputusan': kini, 'Alasan perubahan/penolakan': semuaAlasan,
-        'Tugas dipilih': paketPilih, 'LKPD dipilih': lkpdPilih.map(function (l) { return l.nama; }).join('\n'),
+        'Tugas dipilih': [paketPilih, tindakan ? 'Tindakan guru/wali kelas:\n' + tindakan : ''].filter(String).join('\n'), 'LKPD dipilih': lkpdPilih.map(function (l) { return l.nama; }).join('\n'),
         'Catatan sistem': 'Tugas web BK ' + hasil.id + (nama !== teks_(g('Nama siswa')) ? ' (nama web: ' + nama + ')' : '') });
     } catch (err) {
       hasil.pesanRecap = 'Tugas web tersimpan, tetapi RECAP belum ikut diperbarui. Ubah statusnya manual di RECAP.';

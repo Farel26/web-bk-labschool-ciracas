@@ -155,7 +155,9 @@
       else aksi += tombol(x, "Belum dikumpulkan", "Buka lagi");
       return "<li><div class=\"ajuan-kepala\"><div><h3>" + esc(x.nama) + " · " + esc(x.kelas) + "</h3><p>" + esc(x.tugas) + "</p></div>" + pill + "</div>" +
         (x.keterangan ? '<p style="margin:0;font-size:14px;color:#3A4A5E">' + esc(x.keterangan) + "</p>" : "") +
-        (x.paket || (x.lkpd && x.lkpd.length) ? '<details><summary style="cursor:pointer;font-weight:600">Paket pembinaan dan LKPD' + (x.recap ? " (dari RECAP)" : "") + '</summary><p style="margin:8px 0 0;white-space:pre-wrap;font-size:14px;color:#3A4A5E">' + esc(x.paket) + "</p>" + lkpdHtml(x.lkpd) + "</details>" : "") +
+        (x.paket || x.tindakan || (x.lkpd && x.lkpd.length) ? '<details><summary style="cursor:pointer;font-weight:600">Tugas, tindakan, dan LKPD' + (x.recap ? " (dari RECAP)" : "") + '</summary>' +
+          (x.paket ? '<p style="margin:8px 0 0;white-space:pre-wrap;font-size:14px;color:#3A4A5E"><strong>Tugas siswa</strong>\n' + esc(x.paket) + "</p>" : "") +
+          (x.tindakan ? '<p style="margin:8px 0 0;white-space:pre-wrap;font-size:14px;color:#3A4A5E"><strong>Tindakan guru/wali kelas</strong>\n' + esc(x.tindakan) + "</p>" : "") + lkpdHtml(x.lkpd) + "</details>" : "") +
         (x.unggah ? '<p style="margin:0;font-size:14px;color:#1565C0">PDF diunggah siswa: <strong>' + esc(x.namaFile || "tugas.pdf") + "</strong> · " + esc(waktu(x.unggah)) +
           (x.unggahTerlambat ? ' <span style="color:#A1260D;font-weight:700">(setelah tenggat)</span>' : "") + "</p>" : "") +
         (x.catatan ? '<p style="margin:0;font-size:14px;color:#3A4A5E"><strong>Catatan untuk siswa:</strong> ' + esc(x.catatan) + "</p>" : "") +
@@ -239,11 +241,20 @@
     return bagian.filter(function (g) { return g.butir.length; });
   }
   function pilihanPaket(x, i) {
-    var bagian = pecahPaket(x.paket), n = 0;
+    // Server sudah memetakan butir (LKPD + tindakan guru); bila belum ada, pecah teks paket di browser.
+    var bagian = [], n = 0;
+    if (x.butir && x.butir.length) x.butir.forEach(function (b) {
+      var g = bagian[bagian.length - 1];
+      if (!g || g.judul !== b.judul) { g = { judul: b.judul, butir: [] }; bagian.push(g); }
+      g.butir.push(b);
+    });
+    else bagian = pecahPaket(x.paket).map(function (g) { return { judul: g.judul, butir: g.butir.map(function (t) { return { teks: t, lkpd: [], guru: false }; }) }; });
     var html = bagian.map(function (g) {
       return (g.judul ? '<p style="margin:10px 0 4px;font-size:13px;font-weight:700;letter-spacing:.02em;color:#5A6A7E">' + esc(g.judul) + "</p>" : "") +
         g.butir.map(function (b) { var id = "rc-b-" + i + "-" + (n++);
-          return '<label class="check" for="' + id + '" style="align-items:flex-start;font-size:14px"><input type="checkbox" id="' + id + '" data-butir value="' + esc(b) + '"> <span>' + esc(b) + "</span></label>"; }).join("");
+          return '<label class="check" for="' + id + '" style="align-items:flex-start;font-size:14px"><input type="checkbox" id="' + id + '" data-butir value="' + esc(b.teks) + '" data-lk="' + esc(JSON.stringify(b.lkpd || [])) + '"> <span>' + esc(b.teks) +
+            (b.guru ? ' <span class="pill" style="font-size:12px;padding:2px 8px;background:#EEF2F6;color:#3A4A5E">tindakan guru/wali kelas</span>' : "") +
+            (b.lkpd && b.lkpd.length ? ' <span class="pill" style="font-size:12px;padding:2px 8px;background:#E3F0FC;color:#0D4A94">' + b.lkpd.length + " LKPD</span>" : "") + "</span></label>"; }).join("");
     }).join("");
     if (!html) html = '<p class="muted" style="margin:0">' + esc(x.paket || "Paket belum ada di Data Paket.") + "</p>";
     var lk = (x.lkpd || []).map(function (l, j) { var id = "rc-l-" + i + "-" + j;
@@ -251,7 +262,7 @@
         (l.url ? '<a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.nama) + "</a>" : esc(l.nama)) + "</span></label>"; }).join("");
     return '<div class="rc-pilih" style="display:flex;flex-direction:column;gap:6px;border:1px solid #D6EAFB;border-radius:14px;padding:12px 14px">' +
       '<p style="margin:0;font-weight:700">Pilih tugas dari paket' + (x.durasi ? " · " + esc(x.durasi) : "") + (x.pemantau ? " · dipantau " + esc(x.pemantau) : "") + "</p>" +
-      '<p class="hint" style="margin:0;font-size:13px;color:#5A6A7E">Centang hanya butir yang memang dikerjakan siswa ini. LKPD yang disebut di butir ikut tercentang; ubah bila perlu.</p>' + html +
+      '<p class="hint" style="margin:0;font-size:13px;color:#5A6A7E">Centang hanya butir yang memang dijalankan untuk siswa ini. LKPD pasangan butir ikut tercentang otomatis. Butir bertanda <em>tindakan guru/wali kelas</em> tidak ditampilkan ke siswa.</p>' + html +
       (lk ? '<p style="margin:10px 0 4px;font-size:13px;font-weight:700;color:#5A6A7E">LKPD</p>' + lk : "") +
       '<p class="hint rc-jumlah" style="margin:6px 0 0;font-size:13px;color:#5A6A7E">Belum ada yang dipilih.</p></div>';
   }
@@ -293,11 +304,19 @@
   $("recap-muat").addEventListener("click", muatRecap);
   $("recap-list").addEventListener("change", function (e) {
     var li = e.target.closest("[data-recap]"); if (!li) return;
-    if (e.target.matches("[data-butir]") && e.target.checked) {
-      var teks = e.target.value.toLowerCase();
+    if (e.target.matches("[data-butir]")) {
+      var pas = []; try { pas = JSON.parse(e.target.dataset.lk || "[]"); } catch (er) {}
+      if (!pas.length && e.target.checked) { // cadangan bila peta belum ada: cocokkan nama LKPD di teks butir
+        var teks = e.target.value.toLowerCase();
+        li.querySelectorAll("[data-lkpd]").forEach(function (c) { var nm = c.value.replace(/\s*\(L-\d+\)\s*$/, "").toLowerCase(); if (nm.length > 5 && teks.indexOf(nm) >= 0) c.checked = true; });
+      }
       li.querySelectorAll("[data-lkpd]").forEach(function (c) {
-        var nama = c.value.replace(/\s*\(L-\d+\)\s*$/, "").toLowerCase();
-        if (nama.length > 5 && teks.indexOf(nama) >= 0) c.checked = true;
+        if (pas.indexOf(c.value) < 0) return;
+        if (e.target.checked) c.checked = true;
+        else { // lepas LKPD bila tidak ada butir tercentang lain yang memakainya
+          var dipakai = Array.prototype.some.call(li.querySelectorAll("[data-butir]:checked"), function (o) { try { return JSON.parse(o.dataset.lk || "[]").indexOf(c.value) >= 0; } catch (er) { return false; } });
+          if (!dipakai) c.checked = false;
+        }
       });
     }
     if (e.target.matches("[data-butir],[data-lkpd]")) hitungPilihan(li);

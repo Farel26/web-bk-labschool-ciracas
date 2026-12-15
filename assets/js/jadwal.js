@@ -114,7 +114,8 @@
       (x.keterangan ? '<p style="margin:0;font-size:14px;color:#3A4A5E">' + esc(x.keterangan) + "</p>" : "") +
       (x.lkpd && x.lkpd.length ? '<div style="font-size:14px"><strong>LKPD yang dikerjakan</strong><ul style="margin:4px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px">' + x.lkpd.map(function (l) {
         return "<li>" + (l.url ? '<a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.nama) + "</a>" : esc(l.nama)) + "</li>"; }).join("") + "</ul></div>" : "") +
-      (x.paket ? '<div style="font-size:14px"><strong>' + (untukWali ? "Tugas pembinaan yang dipilih guru BK" : "Yang harus kamu kerjakan") + '</strong><p style="margin:4px 0 0;white-space:pre-wrap;color:#3A4A5E">' + esc(x.paket) + "</p></div>" : "") + info + form +
+      (x.paket ? '<div style="font-size:14px"><strong>' + (untukWali ? "Tugas siswa yang dipilih guru BK" : "Yang harus kamu kerjakan") + '</strong><p style="margin:4px 0 0;white-space:pre-wrap;color:#3A4A5E">' + esc(x.paket) + "</p></div>" : "") +
+      (untukWali && x.tindakan ? '<div style="font-size:14px"><strong>Tindakan guru BK / wali kelas</strong><p style="margin:4px 0 0;white-space:pre-wrap;color:#3A4A5E">' + esc(x.tindakan) + "</p></div>" : "") + info + form +
       (link ? '<div class="tombol-baris"><a class="btn-line" style="display:inline-flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;min-height:44px;padding-top:8px;padding-bottom:8px" href="' + esc(link) + '" target="_blank" rel="noopener">Tambahkan ke Google Calendar</a></div>' : "") + "</li>";
   }
 
