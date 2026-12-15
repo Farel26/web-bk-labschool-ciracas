@@ -118,7 +118,7 @@
     $("form-login").reset();
     $("inbox-list").innerHTML = ""; $("profil-hasil").innerHTML = ""; $("statistik-isi").innerHTML = "";
     $("jurnal-list").innerHTML = ""; $("wali-list").innerHTML = ""; $("akun-siswa-list").innerHTML = "";
-    $("wali-sandi").hidden = true; $("siswa-sandi").hidden = true; dimuat = {};
+    $("wali-sandi").hidden = true; $("siswa-sandi").hidden = true; $("guru-sandi").hidden = true; dimuat = {};
 
     $("checkin-list").innerHTML = ""; $("hasil-list").innerHTML = ""; $("formulir-list").innerHTML = "";
     (window.BK_PANEL_RESET || []).forEach(function (f) { try { f(); } catch (e) {} });
@@ -137,7 +137,7 @@
     if (nama === "inbox") muatInbox();
     if (nama === "riwayat") muatRiwayat();
     if (nama === "statistik" && !dimuat.statistik) muatStatistik();
-    if (nama === "akun") { muatBackup(); muatAkunWali(); if (!dimuat.akunSiswa) muatAkunSiswa(); }
+    if (nama === "akun") { muatBackup(); muatAkunWali(); muatAkunGuru(); if (!dimuat.akunSiswa) muatAkunSiswa(); }
     if (nama === "jurnal" && !dimuat.jurnal) muatJurnal();
     if (nama === "checkin") muatCheckin();
     if (nama === "hasil" && !dimuat.hasil) muatHasil();
@@ -1238,6 +1238,31 @@
 
   /* ---------- Akun wali kelas ---------- */
   var dataWali = [];
+  function muatAkunGuru() {
+    var box = $("akun-guru-list"), st = $("akun-guru-status");
+    box.innerHTML = '<p class="muted">Memuat…</p>';
+    api("akunGuru").then(function (d) {
+      if (!d.ok) { box.innerHTML = '<p class="form-status err">' + esc(d.error) + "</p>"; return; }
+      box.innerHTML = '<ul class="daftar-ajuan">' + d.items.map(function (x) {
+        var aksi = x.saya ? '<span class="muted" style="font-size:14px">Akun Anda · ganti lewat Ganti password di bawah</span>'
+          : d.admin ? '<button type="button" class="btn-mini" data-reset-guru="' + esc(x.username) + '" data-nama="' + esc(x.nama) + '">Buat password sementara</button>' : "";
+        return '<li><div class="ajuan-kepala"><div><h3>' + esc(x.nama) + '</h3><p>Username: <strong>' + esc(x.username) + "</strong>" + (x.aktif ? "" : " · nonaktif") + "</p></div></div>" + (aksi ? '<div class="tombol-baris">' + aksi + "</div>" : "") + "</li>";
+      }).join("") + "</ul>";
+      st.textContent = d.admin ? "" : "Hanya admin yang bisa membuat password sementara untuk guru lain."; st.className = "form-status";
+    }).catch(function () { box.innerHTML = '<p class="muted">Gagal memuat. Coba lagi.</p>'; });
+  }
+  $("akun-guru-list").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-reset-guru]"); if (!b) return;
+    if (!confirm("Buat password sementara untuk " + b.dataset.nama + "? Password lamanya tidak berlaku lagi.")) return;
+    sibuk(b, true, "Membuat…"); $("guru-sandi").hidden = true;
+    api("resetPasswordGuru", { username: b.dataset.resetGuru }).then(function (d) {
+      var st = $("akun-guru-status");
+      if (!d.ok) { st.textContent = d.error; st.className = "form-status err"; return; }
+      st.textContent = ""; st.className = "form-status";
+      tampilSandi($("guru-sandi"), "Password sementara untuk " + d.nama + " (username: " + d.username + ")", d.password,
+        "Berikan langsung ke yang bersangkutan, jangan lewat grup. Password ini hanya tampil sekali; minta ia segera menggantinya lewat Ganti password setelah masuk.");
+    }).catch(function () {}).finally(function () { sibuk(b, false); });
+  });
   function tampilSandi(el, judulTeks, nilai, catatan) {
     el.innerHTML = "<span>" + esc(judulTeks) + '</span><strong class="nilai">' + esc(nilai) + "</strong><span>" + esc(catatan) + "</span>";
     el.hidden = false; el.scrollIntoView({ behavior: "smooth", block: "nearest" });

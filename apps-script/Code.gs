@@ -409,6 +409,8 @@ function guruApi_(q) {
     case 'simpanSurat': return simpanSurat_(u, q.data || {});
     case 'daftar': return daftar_(String(q.jenis || ''));
     case 'gantiPassword': return gantiPassword_(u, String(q.lama || ''), String(q.baru || ''));
+    case 'akunGuru': return akunGuru_(u);
+    case 'resetPasswordGuru': return resetPasswordGuru_(u, String(q.username || ''));
     case 'profil': return profil_(String(q.nama || ''));
     case 'namaSiswa': return namaSiswa_();
     case 'inbox': return inbox_(String(q.jenis || ''), q.semua === true);
@@ -525,6 +527,27 @@ function gantiPassword_(u, lama, baru) {
   var salt = Utilities.getUuid().replace(/-/g, '').slice(0, 16);
   a.sh.getRange(a.row, 3, 1, 2).setNumberFormat('@').setValues([[salt, hash_(salt, baru)]]);
   return { ok: true };
+}
+
+// Admin (akun "farel") bisa membuat password sementara untuk guru BK lain yang lupa password.
+// Password asli tidak bisa dilihat karena hanya hash-nya yang disimpan.
+var ADMIN_GURU = ['farel'];
+function akunGuru_(u) {
+  var t = tabel_(AKUN_TAB);
+  return { ok: true, admin: ADMIN_GURU.indexOf(u.username) >= 0, items: t.rows.filter(function (r) { return String(r[0] || '').trim(); }).map(function (r) {
+    return { username: teks_(r[0]), nama: teks_(sel_(t, r, 'Nama')), aktif: String(sel_(t, r, 'Aktif')).trim().toUpperCase() === 'YA', saya: String(r[0]).trim().toLowerCase() === u.username };
+  }) };
+}
+function resetPasswordGuru_(u, username) {
+  if (ADMIN_GURU.indexOf(u.username) < 0) return { ok: false, error: 'Hanya admin yang bisa membuat password sementara untuk guru lain.' };
+  username = username.trim().toLowerCase();
+  if (!username || username === u.username) return { ok: false, error: 'Untuk akun sendiri, pakai Ganti password.' };
+  var a = akun_(username);
+  if (!a) return { ok: false, error: 'Akun guru tidak ditemukan.' };
+  var pw = passwordSementara_(), salt = saltBaru_();
+  a.sh.getRange(a.row, 3, 1, 2).setNumberFormat('@').setValues([[salt, hash_(salt, pw)]]);
+  CacheService.getScriptCache().remove('fail_' + username);
+  return { ok: true, password: pw, username: username, nama: a.nama };
 }
 
 function nextId_(sh, prefix) {
