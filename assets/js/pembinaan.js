@@ -225,6 +225,40 @@
       return "<li>" + (l.url ? '<a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.nama) + "</a>" : esc(l.nama)) + "</li>";
     }).join("") + "</ul>";
   }
+  // Paket di Data Paket berbentuk "JUDUL BAGIAN:" lalu baris "• ...". Pecah jadi bagian + butir (butir kembar dibuang).
+  function pecahPaket(teks) {
+    var bagian = [], kini = null, ada = {};
+    String(teks || "").split(/\n/).forEach(function (b) {
+      b = b.trim(); if (!b) return;
+      if (/^[•\-*]/.test(b)) {
+        var isi = b.replace(/^[•\-*]\s*/, "").trim(); if (!isi || ada[isi]) return; ada[isi] = 1;
+        if (!kini) { kini = { judul: "", butir: [] }; bagian.push(kini); }
+        kini.butir.push(isi);
+      } else { kini = { judul: b.replace(/:\s*$/, ""), butir: [] }; bagian.push(kini); }
+    });
+    return bagian.filter(function (g) { return g.butir.length; });
+  }
+  function pilihanPaket(x, i) {
+    var bagian = pecahPaket(x.paket), n = 0;
+    var html = bagian.map(function (g) {
+      return (g.judul ? '<p style="margin:10px 0 4px;font-size:13px;font-weight:700;letter-spacing:.02em;color:#5A6A7E">' + esc(g.judul) + "</p>" : "") +
+        g.butir.map(function (b) { var id = "rc-b-" + i + "-" + (n++);
+          return '<label class="check" for="' + id + '" style="align-items:flex-start;font-size:14px"><input type="checkbox" id="' + id + '" data-butir value="' + esc(b) + '"> <span>' + esc(b) + "</span></label>"; }).join("");
+    }).join("");
+    if (!html) html = '<p class="muted" style="margin:0">' + esc(x.paket || "Paket belum ada di Data Paket.") + "</p>";
+    var lk = (x.lkpd || []).map(function (l, j) { var id = "rc-l-" + i + "-" + j;
+      return '<label class="check" for="' + id + '" style="align-items:flex-start;font-size:14px"><input type="checkbox" id="' + id + '" data-lkpd value="' + esc(l.nama) + '"> <span>' +
+        (l.url ? '<a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.nama) + "</a>" : esc(l.nama)) + "</span></label>"; }).join("");
+    return '<div class="rc-pilih" style="display:flex;flex-direction:column;gap:6px;border:1px solid #D6EAFB;border-radius:14px;padding:12px 14px">' +
+      '<p style="margin:0;font-weight:700">Pilih tugas dari paket' + (x.durasi ? " · " + esc(x.durasi) : "") + (x.pemantau ? " · dipantau " + esc(x.pemantau) : "") + "</p>" +
+      '<p class="hint" style="margin:0;font-size:13px;color:#5A6A7E">Centang hanya butir yang memang dikerjakan siswa ini. LKPD yang disebut di butir ikut tercentang; ubah bila perlu.</p>' + html +
+      (lk ? '<p style="margin:10px 0 4px;font-size:13px;font-weight:700;color:#5A6A7E">LKPD</p>' + lk : "") +
+      '<p class="hint rc-jumlah" style="margin:6px 0 0;font-size:13px;color:#5A6A7E">Belum ada yang dipilih.</p></div>';
+  }
+  function hitungPilihan(li) {
+    var b = li.querySelectorAll("[data-butir]:checked").length, l = li.querySelectorAll("[data-lkpd]:checked").length, el = li.querySelector(".rc-jumlah");
+    if (el) el.textContent = b || l ? b + " butir tugas dan " + l + " LKPD dipilih." : "Belum ada yang dipilih.";
+  }
   function gambarRecap() {
     var box = $("recap-list");
     if (!RECAP.length) {
@@ -235,7 +269,7 @@
       '<div class="materi-penting" style="margin:0 0 16px;display:flex;flex-direction:column;gap:10px"><strong>Putuskan sekaligus</strong>' +
       '<div class="g3f"><div class="field"><label for="rc-massal-tg">Tenggat untuk draf yang tenggatnya kosong</label><input id="rc-massal-tg" type="date" min="' + isoHari(new Date()) + '"><span class="hint">Dipakai hanya bila kolom Tenggat di draf masih kosong (misalnya usulan sudah lewat).</span></div>' +
       '<div class="field" style="grid-column:span 2"><label for="rc-massal-al">Alasan (wajib untuk Tolak semua)</label><input id="rc-massal-al" type="text" maxlength="500" placeholder="mis. Kasus sudah ditangani langsung bersama orang tua"></div></div>' +
-      '<p class="hint" style="margin:0">Setujui semua memakai isian di tiap draf. Draf yang namanya belum dipilih, tenggatnya kosong, atau tingkatnya diubah tanpa alasan dilewati dan tetap di daftar.</p>' +
+      '<p class="hint" style="margin:0">Setujui semua memakai isian di tiap draf. Draf yang namanya belum dipilih, belum ada tugas/LKPD yang dicentang, tenggatnya kosong, atau tingkatnya diubah tanpa alasan dilewati dan tetap di daftar.</p>' +
       '<div class="tombol-baris"><button type="button" class="btn-solid" id="rc-setujui-semua">Setujui dan kirim semua (' + RECAP.length + ')</button><button type="button" class="btn-line" id="rc-tolak-semua">Tolak semua (' + RECAP.length + ")</button></div>" +
       '<p class="form-status" id="rc-massal-status" role="status" aria-live="polite"></p></div><ul class="daftar-ajuan">' + RECAP.map(function (x, i) {
       var namaPilih = x.namaWeb
@@ -251,20 +285,31 @@
         '<div class="g3f"><div class="field"><label for="rc-tk-' + i + '">Tingkat</label><select id="rc-tk-' + i + '" data-r="tingkat">' + opsi(["Ringan", "Sedang", "Berat"], x.tingkat) + "</select></div>" +
         '<div class="field"><label for="rc-tg-' + i + '">Tenggat</label><input id="rc-tg-' + i + '" type="date" data-r="tenggat" value="' + esc(tenggatAwal) + '" min="' + isoHari(new Date()) + '"><span class="hint">' + esc(usulTeks) + "</span></div>" +
         '<div class="field"><label for="rc-jam-' + i + '">Jam</label><input id="rc-jam-' + i + '" type="time" data-r="jam" value="14:00"></div></div>' +
-        '<details><summary style="cursor:pointer;font-weight:600">Paket pembinaan' + (x.durasi ? " · " + esc(x.durasi) : "") + (x.pemantau ? " · dipantau " + esc(x.pemantau) : "") + "</summary>" +
-        '<p style="margin:8px 0 0;white-space:pre-wrap;font-size:14px;color:#3A4A5E">' + esc(x.paket || "Paket belum ada di Data Paket.") + "</p>" + lkpdHtml(x.lkpd) + "</details>" +
+        pilihanPaket(x, i) +
         '<div class="field"><label for="rc-al-' + i + '">Alasan (wajib bila tingkat/tenggat diubah atau draf ditolak)</label><textarea id="rc-al-' + i + '" data-r="alasan" rows="2" maxlength="500"></textarea></div>' +
         '<div class="tombol-baris"><button type="button" class="btn-solid" data-recap-aksi="setujui">Setujui dan kirim</button><button type="button" class="btn-line" data-recap-aksi="tolak">Tolak</button></div></li>';
     }).join("") + "</ul>";
   }
   $("recap-muat").addEventListener("click", muatRecap);
+  $("recap-list").addEventListener("change", function (e) {
+    var li = e.target.closest("[data-recap]"); if (!li) return;
+    if (e.target.matches("[data-butir]") && e.target.checked) {
+      var teks = e.target.value.toLowerCase();
+      li.querySelectorAll("[data-lkpd]").forEach(function (c) {
+        var nama = c.value.replace(/\s*\(L-\d+\)\s*$/, "").toLowerCase();
+        if (nama.length > 5 && teks.indexOf(nama) >= 0) c.checked = true;
+      });
+    }
+    if (e.target.matches("[data-butir],[data-lkpd]")) hitungPilihan(li);
+  });
 
   // Putuskan semua draf yang tampil, satu per satu (tiap persetujuan mengirim undangan kalender sendiri).
   function dataKartu(li, x, aksi, alasanMassal, tgMassal) {
     var ambil = function (k) { var el = li.querySelector('[data-r="' + k + '"]'); return el ? String(el.value || "").trim() : ""; };
-    var d = { id: x.id, aksi: aksi, nama: ambil("nama"), tingkat: ambil("tingkat"), tenggat: ambil("tenggat") || tgMassal || "", jam: ambil("jam"), alasan: ambil("alasan") || alasanMassal || "" };
+    var d = { id: x.id, aksi: aksi, nama: ambil("nama"), tingkat: ambil("tingkat"), tenggat: ambil("tenggat") || tgMassal || "", jam: ambil("jam"), alasan: ambil("alasan") || alasanMassal || "", butir: pilihan(li, "butir"), lkpd: pilihan(li, "lkpd") };
     if (aksi === "tolak") return d.alasan ? { d: d } : { err: "alasan kosong" };
     if (!d.nama) return { err: "nama belum dipilih" };
+    if (!d.butir.length && !d.lkpd.length) return { err: "tugas belum dipilih" };
     if (!d.tenggat) return { err: "tenggat kosong" };
     if (new Date(d.tenggat + "T" + (d.jam || "14:00")) < new Date()) return { err: "tenggat sudah lewat" };
     var beda = d.tingkat !== x.tingkatUsul || (x.tenggatUsul && !x.usulLewat && d.tenggat !== x.tenggatUsul);
@@ -306,6 +351,7 @@
     }
     lanjut();
   }
+  function pilihan(li, jenis) { return Array.prototype.map.call(li.querySelectorAll("[data-" + jenis + "]:checked"), function (c) { return c.value; }); }
   function ringkasLewati(l) { return Object.keys(l).map(function (k) { return l[k] + " " + k; }).join(", "); }
   $("recap-list").addEventListener("click", function (e) {
     if (e.target.id === "rc-setujui-semua") putuskanSemua("setujui");
@@ -315,12 +361,13 @@
     var b = e.target.closest("[data-recap-aksi]"); if (!b) return;
     var li = b.closest("[data-recap]"), id = li.dataset.recap, x = RECAP.filter(function (y) { return y.id === id; })[0];
     var ambil = function (k) { var el = li.querySelector('[data-r="' + k + '"]'); return el ? String(el.value || "").trim() : ""; };
-    var aksi = b.dataset.recapAksi, data = { id: id, aksi: aksi, nama: ambil("nama"), tingkat: ambil("tingkat"), tenggat: ambil("tenggat"), jam: ambil("jam"), alasan: ambil("alasan") };
+    var aksi = b.dataset.recapAksi, data = { id: id, aksi: aksi, nama: ambil("nama"), tingkat: ambil("tingkat"), tenggat: ambil("tenggat"), jam: ambil("jam"), alasan: ambil("alasan"), butir: pilihan(li, "butir"), lkpd: pilihan(li, "lkpd") };
     var fokus = function (k) { var el = li.querySelector('[data-r="' + k + '"]'); if (el) { el.setAttribute("aria-invalid", "true"); el.focus(); } };
     if (aksi === "tolak") {
       if (!data.alasan) { statusRecap("Tulis alasan penolakan untuk " + x.nama + ".", "err"); fokus("alasan"); return; }
     } else {
       if (!data.nama) { statusRecap("Pilih nama siswa yang sesuai Data siswa.", "err"); fokus("nama"); return; }
+      if (!data.butir.length && !data.lkpd.length) { statusRecap("Pilih minimal satu butir tugas atau LKPD untuk " + x.nama + ".", "err"); var c1 = li.querySelector("[data-butir],[data-lkpd]"); if (c1) c1.focus(); return; }
       if (!data.tenggat) { statusRecap("Isi tenggat untuk " + x.nama + ".", "err"); fokus("tenggat"); return; }
       if (new Date(data.tenggat + "T" + (data.jam || "14:00")) < new Date()) { statusRecap("Tenggat sudah lewat. Pilih tanggal yang akan datang.", "err"); fokus("tenggat"); return; }
       var beda = data.tingkat !== x.tingkatUsul || (x.tenggatUsul && !x.usulLewat && data.tenggat !== x.tenggatUsul);

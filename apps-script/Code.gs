@@ -3089,7 +3089,6 @@ function pembinaanUntuk_(nama, kelas) {
     var x = barisPembinaan_(t, row);
     if (x.status === 'Dibatalkan') return;
     delete x.oleh;
-    if (n) delete x.paket; // siswa cukup melihat tugas, keterangan, dan LKPD
     out.push(x);
   });
   return out.sort(function (a, b) {
@@ -3227,20 +3226,30 @@ function putuskanRecap_(u, d) {
     var perluAlasan = (tingkat !== teks_(g('Tingkat usulan'))) || (tenggat !== usul && !alasanOtomatis.length);
     if (perluAlasan && !alasan) return { ok: false, error: 'Tulis alasan karena tingkat atau tenggat berbeda dari usulan.' };
     var semuaAlasan = [alasan].concat(alasanOtomatis).filter(String).join(' ');
-    var jenis = teks_(g('Jenis pelanggaran')), lkpd = teks_(g('LKPD')), pemantau = teks_(g('Pemantau'));
-    var ket = 'Tingkat ' + tingkat + (pemantau ? ' · dipantau ' + pemantau : '') + '. Kerjakan tugas dan LKPD di bawah, lalu kumpulkan sebagai PDF.';
+    // Guru BK memilih butir paket dan LKPD yang benar-benar dikerjakan (paket lengkap terlalu banyak untuk satu siswa).
+    var paketAsli = teks_(g('Paket pembinaan'));
+    var butir = (Array.isArray(d.butir) ? d.butir : []).map(function (b) { return String(b || '').trim().slice(0, 300); })
+      .filter(function (b, i, a) { return b && paketAsli.indexOf(b) >= 0 && a.indexOf(b) === i; }).slice(0, 40);
+    var pilihL = (Array.isArray(d.lkpd) ? d.lkpd : []).map(String);
+    var lkpdPilih = lkpdDaftar_(teks_(g('LKPD'))).filter(function (l) { return pilihL.indexOf(l.nama) >= 0; });
+    if (!butir.length && !lkpdPilih.length) return { ok: false, error: 'Pilih minimal satu butir tugas atau LKPD dari paket.' };
+    var jenis = teks_(g('Jenis pelanggaran')), pemantau = teks_(g('Pemantau'));
+    var lkpd = lkpdPilih.map(function (l) { return l.nama + (l.url ? ' \u2014 ' + l.url : ''); }).join('\n');
+    var paketPilih = butir.map(function (b) { return '\u2022 ' + b; }).join('\n');
+    var ket = 'Tingkat ' + tingkat + (pemantau ? ' · dipantau ' + pemantau : '') + '. Kerjakan tugas yang dipilih guru BK dan LKPD di bawah, lalu kumpulkan sebagai PDF.';
     var hasil = simpanPembinaan_(u, { nama: nama, kelas: kelas, tugas: 'Pembinaan: ' + jenis, keterangan: ket, tenggat: tenggat,
       jam: /^\d{2}:\d{2}$/.test(String(d.jam || '')) ? d.jam : '14:00', kirimWali: true, kirimSiswa: true });
     if (!hasil.ok) return hasil;
     var a = cariBaris_(PEMBINAAN_TAB, 'ID', hasil.id);
     if (a) {
       tulisSel_(a.t, a.baris, 'ID RECAP', id);
-      tulisSel_(a.t, a.baris, 'Paket pembinaan', teks_(g('Paket pembinaan')).slice(0, 4000));
+      tulisSel_(a.t, a.baris, 'Paket pembinaan', paketPilih.slice(0, 4000));
       tulisSel_(a.t, a.baris, 'LKPD', lkpd.slice(0, 4000));
     }
     try {
       tulisRecap_(id, { 'Tingkat': tingkat, 'Tenggat': Utilities.parseDate(tenggat, TZ, 'yyyy-MM-dd'), 'Status': 'Disetujui',
         'Disetujui oleh': u.nama, 'Waktu keputusan': kini, 'Alasan perubahan/penolakan': semuaAlasan,
+        'Tugas dipilih': paketPilih, 'LKPD dipilih': lkpdPilih.map(function (l) { return l.nama; }).join('\n'),
         'Catatan sistem': 'Tugas web BK ' + hasil.id + (nama !== teks_(g('Nama siswa')) ? ' (nama web: ' + nama + ')' : '') });
     } catch (err) {
       hasil.pesanRecap = 'Tugas web tersimpan, tetapi RECAP belum ikut diperbarui. Ubah statusnya manual di RECAP.';
