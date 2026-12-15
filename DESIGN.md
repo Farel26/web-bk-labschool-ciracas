@@ -97,3 +97,11 @@ Kontras teks minimal 4.5:1 (teks besar 3:1). Target sentuh min. 44px. Fokus sela
 ## Palet logo BK (Desember 2026)
 
 Warna situs disesuaikan dengan logo BK (`assets/img/logo-bk.webp`): biru logo #1E90E9 (aksen), biru tua #1565C0 (primer, tombol, tautan: lolos kontras AA di atas putih), navy #0B2545 (teks), kuning #FCC311 (bayangan stiker, sorotan), oranye #FE8125, hijau #5EB351, merah muda #F66A6D (aksen kecil). Latar #F7FAFD.
+
+## Motion
+- File: `assets/css/motion.css` + `assets/js/motion.js` (tanpa library).
+- Durasi hanya 100/150/200/300ms; masuk ease-out `cubic-bezier(.16,1,.3,1)`, keluar ease-in.
+- Hanya `transform` dan `opacity`. Tanpa bounce, tanpa animasi berulang.
+- Muncul saat digulir: geser 8px + pudar 300ms, berjajar 60ms (maks. 4). Hanya elemen di bawah layar awal; dashboard/portal tidak ikut.
+- Ganti tab/panel: pudar 200ms. Hover kartu: naik 3px.
+- `prefers-reduced-motion: reduce` mematikan semua animasi.

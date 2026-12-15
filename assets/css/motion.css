@@ -1,0 +1,45 @@
+/* Motion halus web BK. Durasi hanya 100/150/200/300ms; masuk ease-out, keluar ease-in;
+   yang dianimasikan hanya transform dan opacity (plus warna saat hover). Mati total bila
+   pengguna menyalakan "kurangi gerakan" (prefers-reduced-motion). */
+:root{
+  --mv-100:100ms;--mv-150:150ms;--mv-200:200ms;--mv-300:300ms;
+  --mv-out:cubic-bezier(.16,1,.3,1);--mv-in:cubic-bezier(.7,0,.84,0);
+}
+html{scroll-behavior:smooth}
+
+/* Hover dan tekan yang terasa responsif */
+a,button,.seg-btn,.dash-tab,.rg-subtab,.btn-solid,.btn-line,.btn-mini,.btn-primary,.btn-stk,
+.field input,.field select,.field textarea{
+  transition:color var(--mv-150) var(--mv-out),background-color var(--mv-150) var(--mv-out),
+    border-color var(--mv-150) var(--mv-out),box-shadow var(--mv-150) var(--mv-out),
+    opacity var(--mv-150) var(--mv-out),transform var(--mv-150) var(--mv-out)}
+.btn-solid:active,.btn-line:active,.btn-mini:active,.btn-primary:active,.seg-btn:active{transform:translateY(1px)}
+.link-card,.arsip-card,.gal img,.gal4 img,.photo-grid figure img{transition:transform var(--mv-200) var(--mv-out),box-shadow var(--mv-200) var(--mv-out)}
+@media (hover:hover){
+  .link-card:hover,.arsip-card:hover{transform:translateY(-3px)}
+  .gal img:hover,.gal4 img:hover,.photo-grid figure a:hover img{transform:scale(1.02)}
+}
+.photo-grid figure a,.gal,.gal4{overflow:hidden}
+
+/* Muncul saat digulir (kelas dipasang oleh motion.js hanya untuk elemen di bawah layar) */
+.mv-on .mv-reveal{opacity:0;transform:translateY(8px)}
+.mv-on .mv-reveal.mv-in{opacity:1;transform:none;
+  transition:opacity var(--mv-300) var(--mv-out),transform var(--mv-300) var(--mv-out);transition-delay:var(--mv-delay,0ms)}
+
+/* Pembuka beranda */
+@keyframes mv-naik{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes mv-pudar{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.hero-grid>*{animation:mv-naik var(--mv-300) var(--mv-out) both}
+.hero-grid>*:nth-child(2){animation-delay:100ms}
+
+/* Ganti tab dan panel: pudar singkat, tanpa geser tata letak */
+.dash-panel:not([hidden]),[role="tabpanel"]:not([hidden]),.materi-bab:not([hidden]){animation:mv-pudar var(--mv-200) var(--mv-out) both}
+details[open]>*:not(summary){animation:mv-pudar var(--mv-200) var(--mv-out) both}
+.form-status:not(:empty){animation:mv-pudar var(--mv-150) var(--mv-out) both}
+
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none !important;transition:none !important}
+  .mv-on .mv-reveal{opacity:1;transform:none}
+  .link-card:hover,.arsip-card:hover,.gal img:hover,.gal4 img:hover,.photo-grid figure a:hover img{transform:none}
+}
