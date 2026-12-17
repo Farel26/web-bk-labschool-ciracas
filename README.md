@@ -35,6 +35,7 @@ Data disimpan di Google Sheet milik guru BK melalui Google Apps Script (`apps-sc
 | `survei.html` | Survei kepuasan layanan |
 | `kaldik.html` | Kalender pendidikan, otomatis dari file kaldik resmi |
 | `psb.html` | Informasi Penerimaan Siswa Baru (PSB), otomatis dari tab **Info_PSB** |
+| `antrean-7f.html` | Antrean pengambilan rapor kelas 7F (2 sesi, timer berjalan). Data dari Apps Script "Antrean Rapor 7F" milik akun belajar.id, dipanggil tanpa cookie Google supaya bisa dibuka di HP mana pun |
 | `guru.html` | Dashboard tertutup guru BK (login): kotak masuk (termasuk rujukan wali kelas, penjadwalan sesi, dan disposisi), check-in emosi, pemantauan + evaluasi sesi, jurnal harian, hasil psikotes, formulir siswa, profil siswa, laporan, surat, arsip scan, statistik, akun wali kelas & siswa |
 | `privasi.html` | Kebijakan privasi |
 | `arsip.html`, `arsip-*.html` | Arsip kegiatan (tujuan, hasil, evaluasi, dokumentasi) |

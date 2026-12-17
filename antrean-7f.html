@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Antrean Pengambilan Rapor Kelas 7F · SMP Labschool Ciracas</title>
+<meta name="description" content="Pendaftaran antrean pengambilan rapor dan konsultasi wali kelas 7F SMP Labschool Ciracas.">
+<meta name="theme-color" content="#14213d">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#14213d;--navy2:#22345f;--gold:#f5b62e;--cream:#fdf8ec;--ink:#1f2937;--muted:#6b7280;--line:#eadfc4;--red:#b91c1c;--blue:#2563eb;--green:#16a34a}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Quicksand,system-ui,-apple-system,Segoe UI,sans-serif;background:var(--cream);color:var(--ink);-webkit-font-smoothing:antialiased}
+.wrap{max-width:640px;margin:0 auto}
+.top{background:#fff;padding:10px 16px;display:flex;align-items:center;justify-content:center;gap:14px}
+.top img{height:42px;width:auto}
+.brand{font-weight:700;color:var(--navy);letter-spacing:.6px;text-align:center;line-height:1.05;font-size:15px}
+.brand small{display:block;color:var(--blue);letter-spacing:3px;font-size:10px}
+.hero{background:var(--navy);color:#fff;padding:20px 16px 26px;border-bottom:5px solid var(--gold)}
+.foto{width:100%;aspect-ratio:16/7;border-radius:14px;display:block;box-shadow:0 10px 28px rgba(0,0,0,.3);background:linear-gradient(100deg,#22345f 30%,#2d4275 50%,#22345f 70%) 0 0/200% 100%;animation:shimmer 1.4s linear infinite;object-fit:cover}
+.foto.loaded{animation:fadein .6s ease both;background:none;aspect-ratio:auto}
+.kicker{color:var(--gold);font-weight:700;font-size:13px;margin-top:16px}
+h1{margin:4px 0 12px;font-size:27px;line-height:1.2}
+.badge{display:inline-block;background:var(--gold);color:var(--navy);font-weight:700;border-radius:8px;padding:5px 11px;font-size:13px;min-height:1.6em}
+main{padding:16px 16px 40px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 16px}
+h2{font-size:17px;margin:0 0 4px;color:var(--navy)}
+.hint{font-size:12.5px;color:var(--muted);margin:0 0 12px}
+.intro{font-size:14px;line-height:1.55;color:#374151;margin:0 4px 16px}
+.loading{text-align:center;color:var(--muted);font-size:14px;padding:24px 0}
+.spin{display:inline-block;width:18px;height:18px;border:3px solid #e5dcc6;border-top-color:var(--navy);border-radius:50%;animation:rot .8s linear infinite;vertical-align:-4px;margin-right:8px}
+
+/* Timer berjalan */
+.timer{position:sticky;top:8px;z-index:5;background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border:0;box-shadow:0 10px 26px rgba(20,33,61,.28)}
+.t-row{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:.7px}
+.dot{width:8px;height:8px;border-radius:50%;background:#22c55e;flex:none;animation:blink 1.6s ease-in-out infinite}
+.clock{margin-left:auto;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:.3px;text-transform:none}
+.t-main{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:10px}
+.t-label{font-size:17px;font-weight:700;line-height:1.25}
+.t-sub{font-size:12px;opacity:.8;margin-top:2px}
+.t-count{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--gold);white-space:nowrap;line-height:1}
+.bar{height:6px;background:rgba(255,255,255,.16);border-radius:6px;margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),#ffd978);border-radius:6px;transition:width 1s linear}
+.t-next{font-size:12px;opacity:.85;margin-top:8px;min-height:1em}
+
+/* Susunan acara */
+.agenda{list-style:none;margin:8px 0 0;padding:0}
+.agenda li{display:flex;gap:12px;padding:8px 10px;border-radius:8px;font-size:14px;transition:background .4s,opacity .4s}
+.agenda .aj{font-weight:700;white-space:nowrap;min-width:112px;color:var(--navy);font-variant-numeric:tabular-nums}
+.agenda li.now{background:#fff3cf;box-shadow:inset 3px 0 0 var(--gold)}
+.agenda li.done{opacity:.45}
+.agenda li.ag-info .aj::before,.agenda li.ag-konsul .aj::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:middle;background:var(--gold)}
+.agenda li.ag-konsul .aj::before{background:var(--navy)}
+
+/* Form */
+select,input[type=text]{width:100%;padding:12px;border:1.5px solid #d6cdb5;border-radius:10px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+select:focus,input[type=text]:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(20,33,61,.12)}
+.lbl{display:block;font-weight:700;font-size:13.5px;margin:4px 0 6px;color:var(--navy)}
+.radios{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.radios label{flex:1;min-width:90px;border:1.5px solid #d6cdb5;border-radius:10px;padding:10px;text-align:center;cursor:pointer;font-weight:600;transition:all .15s}
+.radios input{position:absolute;opacity:0;pointer-events:none}
+.radios label.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn{width:100%;margin-top:14px;padding:14px;border:0;border-radius:12px;background:var(--gold);color:var(--navy);font:inherit;font-weight:700;font-size:16px;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 16px rgba(245,182,46,.45)}
+.btn:disabled{opacity:.6;cursor:wait}
+.btn.ghost{background:#fff;border:1.5px solid var(--navy)}
+.err{color:var(--red);font-size:13.5px;font-weight:600;margin-top:10px}
+
+/* Slot */
+.sg{margin-top:14px}
+.sg-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-bottom:8px}
+.sg-h b{color:var(--navy);font-size:14.5px}
+.sg-h span{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.slot{background:#fff;border:1.5px solid var(--navy);border-radius:10px;padding:7px 4px;text-align:center;cursor:pointer;font:inherit;color:var(--navy);transition:transform .15s,background .2s,color .2s,opacity .3s}
+.slot:hover:not(:disabled){transform:translateY(-2px)}
+.slot small{display:block;font-size:10.5px;font-weight:600}
+.slot b{display:block;font-size:18px;font-variant-numeric:tabular-nums;margin:1px 0}
+.slot.pilih{background:var(--navy);color:#fff}
+.slot.terisi{background:#f3f4f6;border-color:#d1d5db;color:#9ca3af}
+.slot.terisi b{text-decoration:line-through}
+.slot.dipilih{background:#fff7e0;border-color:var(--gold);color:#92400e}
+.slot.lewat{opacity:.4;border-style:dashed}
+.slot.now{border-color:var(--gold);border-width:2px;animation:pulse 1.8s ease-out infinite}
+.slot:disabled{cursor:not-allowed}
+.slot.wait{opacity:.55}
+.lockinfo{margin-top:12px;font-size:13px;font-weight:600;color:var(--navy);background:#fff3cf;border-radius:8px;padding:8px 10px;display:none}
+.lockinfo.on{display:block;animation:rise .3s ease both}
+
+/* Tiket */
+.ticket{text-align:center;border:2px dashed var(--gold);animation:pop .45s cubic-bezier(.2,.9,.3,1.25) both}
+.ticket .ok{color:var(--green);font-weight:700;font-size:16px}
+.ticket .big{font-size:64px;font-weight:700;color:var(--navy);line-height:1;margin:6px 0}
+.ticket .jam{font-weight:700;font-size:18px;color:var(--navy)}
+.ticket dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;text-align:left;margin:16px auto;max-width:360px;font-size:14px}
+.ticket dt{color:var(--muted)}
+.ticket dd{margin:0;font-weight:700}
+.ticket .note{font-size:13px;background:#fff3cf;border-radius:8px;padding:8px 10px}
+footer{text-align:center;font-size:12px;color:var(--muted);margin-top:8px}
+footer a{color:var(--navy)}
+
+/* Animasi ringan (opacity/transform) */
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes rot{to{transform:rotate(360deg)}}
+@keyframes shimmer{to{background-position:-200% 0}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(245,182,46,.65)}70%{box-shadow:0 0 0 9px rgba(245,182,46,0)}100%{box-shadow:0 0 0 0 rgba(245,182,46,0)}}
+@keyframes tick{from{transform:translateY(-3px);opacity:.4}to{transform:none;opacity:1}}
+.anim{animation:rise .55s ease both}
+.d1{animation-delay:.08s}.d2{animation-delay:.16s}.d3{animation-delay:.24s}.d4{animation-delay:.32s}
+.flip{animation:tick .35s ease both}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <img src="assets/img/logo-labschool-ciracas.webp" alt="Logo SMP Labschool Ciracas" onerror="this.remove()">
+  <div class="brand">SMP LABSCHOOL<small>CIRACAS</small></div>
+  <img src="assets/img/logo-bk.webp" alt="Logo BK" onerror="this.remove()">
+</header>
+
+<section class="hero"><div class="wrap">
+  <img class="foto anim" id="foto" alt="Foto kelas 7F">
+  <div class="kicker anim d1">SMP Labschool Ciracas</div>
+  <h1 class="anim d1" id="judul">Antrean Pengambilan Rapor Kelas 7F</h1>
+  <span class="badge anim d2" id="tanggal">Memuat…</span>
+</div></section>
+
+<main class="wrap">
+  <div id="boot" class="loading"><span class="spin"></span>Memuat jadwal antrean…</div>
+
+  <div id="app" style="display:none">
+    <section class="card timer anim d2" aria-live="polite">
+      <div class="t-row"><span class="dot"></span><span id="tPhase">Memuat…</span><span class="clock" id="tClock">--.--.--</span></div>
+      <div class="t-main">
+        <div><div class="t-label" id="tLabel">&nbsp;</div><div class="t-sub" id="tSub"></div></div>
+        <div class="t-count" id="tCount">--:--</div>
+      </div>
+      <div class="bar"><i id="tBar"></i></div>
+      <div class="t-next" id="tNext"></div>
+    </section>
+
+    <section class="card anim d3">
+      <h2>Susunan acara</h2>
+      <ol class="agenda" id="agenda"></ol>
+    </section>
+
+    <p class="intro anim d3" id="pengantar"></p>
+
+    <div id="formView">
+      <section class="card anim d3">
+        <h2>Nama siswa</h2>
+        <p class="hint">Nama yang sudah terdaftar tidak muncul lagi di daftar.</p>
+        <select id="siswa"><option value="">Memuat daftar siswa…</option></select>
+      </section>
+
+      <section class="card anim d4">
+        <h2>Jam kedatangan</h2>
+        <p class="hint">Jam yang Ayah/Bunda klik langsung terkunci dari Ayah/Bunda lain selama <span id="kunciMenit">5</span> menit. Selesaikan pendaftaran supaya jam itu tetap milik Ayah/Bunda.</p>
+        <div id="slots"></div>
+        <div class="lockinfo" id="lockInfo"></div>
+      </section>
+
+      <section class="card anim d4">
+        <h2>Data Ayah/Bunda/Wali</h2>
+        <label class="lbl" for="ortu">Nama lengkap</label>
+        <input id="ortu" type="text" autocomplete="name" placeholder="Nama Ayah/Bunda/Wali">
+        <span class="lbl" style="margin-top:12px">Hubungan dengan siswa</span>
+        <div class="radios">
+          <label><input type="radio" name="hub" value="Ayah">Ayah</label>
+          <label><input type="radio" name="hub" value="Bunda">Bunda</label>
+          <label><input type="radio" name="hub" value="Wali">Wali</label>
+        </div>
+        <div class="err" id="err"></div>
+        <button class="btn" id="btnDaftar" type="button">Daftar</button>
+      </section>
+    </div>
+
+    <div id="doneView" style="display:none"></div>
+  </div>
+
+  <footer>SMP Labschool Ciracas · Kelas 7F · <a href="index.html">Web BK</a></footer>
+</main>
+
+<script>
+(function () {
+  // Apps Script "Antrean Rapor 7F" (dipanggil tanpa cookie Google, jadi bisa di HP mana pun)
+  var API = 'https://script.google.com/macros/s/AKfycbzF_9aQCxoG_YwRo2cQdlz29lByY5hUxzvz2yWFB7b5GdS7hd8Ek3gHT9JtszcZSNJH/exec';
+
+  var C, AG, SL;
+  var WIB = 7 * 3600000, BASE = 0;
+  var offset = 0, status = {}, selected = null, lockUntil = 0, busy = false, done = false, lastSiswa = '', lastCount = '';
+  var clientId = (function () {
+    var v = Math.random().toString(36).slice(2) + Date.now().toString(36);
+    try { var k = 'antrean_7F_cid'; var s = localStorage.getItem(k); if (s) return s; localStorage.setItem(k, v); } catch (e) {}
+    return v;
+  })();
+
+  function $(id) { return document.getElementById(id); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function hhmm(m) { return pad(Math.floor(m / 60)) + '.' + pad(m % 60); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function dur(ms) {
+    var s = Math.max(0, Math.ceil(ms / 1000));
+    var d = Math.floor(s / 86400); s %= 86400;
+    var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+    if (d) return d + ' hari ' + pad(h) + ':' + pad(m) + ':' + pad(x);
+    return (h ? h + ':' + pad(m) : pad(m)) + ':' + pad(x);
+  }
+  function now() { return Date.now() + offset; }
+  function nowMin() { return (now() - BASE) / 60000; }
+  function setText(id, t) { var el = $(id); if (el.textContent !== t) el.textContent = t; }
+  function sesiNama(si) { for (var i = 0; i < AG.length; i++) if (AG[i].sesi === si) return AG[i].nama; return ''; }
+
+  function api(action, data) {
+    var body = data || {}; body.action = action;
+    return fetch(API, { method: 'POST', body: JSON.stringify(body) })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+  }
+
+  /* ---------- Bangun tampilan ---------- */
+  function buildAgenda() {
+    $('agenda').innerHTML = AG.map(function (a, i) {
+      return '<li id="ag' + i + '" class="ag-' + a.tipe + '"><span class="aj">' + a.jam + '</span><span>' + esc(a.kegiatan) + '</span></li>';
+    }).join('');
+  }
+  function buildSlots() {
+    var sesiList = [];
+    SL.forEach(function (s) { if (sesiList.indexOf(s.sesi) === -1) sesiList.push(s.sesi); });
+    $('slots').innerHTML = sesiList.map(function (si) {
+      var info = AG.filter(function (a) { return a.sesi === si && a.tipe === 'info'; })[0];
+      var kon = AG.filter(function (a) { return a.sesi === si && a.tipe === 'konsul'; })[0];
+      var h = '<div class="sg"><div class="sg-h"><b>' + esc(sesiNama(si)) + '</b><span>' +
+        (info ? 'Pemaparan ' + info.jam + ' · ' : '') + 'Konsultasi ' + (kon ? kon.jam : '') + '</span></div><div class="grid">';
+      SL.forEach(function (s) {
+        if (s.sesi !== si) return;
+        h += '<button type="button" class="slot" id="s' + s.no + '" data-no="' + s.no + '"><small>Antrean ' + s.no +
+             '</small><b>' + s.jam + '</b><small class="st">s.d. ' + s.selesai + '</small></button>';
+      });
+      return h + '</div></div>';
+    }).join('');
+    $('slots').addEventListener('click', function (e) {
+      var b = e.target.closest('.slot');
+      if (b && !b.disabled) pick(+b.getAttribute('data-no'));
+    });
+  }
+  function slotByNo(no) { for (var i = 0; i < SL.length; i++) if (SL[i].no === no) return SL[i]; return null; }
+
+  /* ---------- Render ---------- */
+  function renderSlots() {
+    var m = nowMin();
+    SL.forEach(function (s) {
+      var el = $('s' + s.no); if (!el) return;
+      var st = status[s.no] || 'kosong', cls = 'slot', lbl = 's.d. ' + s.selesai;
+      var lewat = m >= s.akhirMin, kini = m >= s.mulaiMin && m < s.akhirMin;
+      if (st === 'terisi') { cls += ' terisi'; lbl = 'Terisi'; }
+      else if (st === 'dipilih') { cls += ' dipilih'; lbl = 'Sedang dipilih'; }
+      else if (lewat) { cls += ' lewat'; lbl = 'Lewat'; }
+      if (kini) { cls += ' now'; if (st !== 'terisi' && st !== 'dipilih') lbl = 'Berlangsung'; }
+      if (selected === s.no && !done) cls += ' pilih';
+      if (el.classList.contains('wait')) cls += ' wait';
+      if (el.className !== cls) el.className = cls;
+      var se = el.querySelector('.st'); if (se.textContent !== lbl) se.textContent = lbl;
+      var dis = selected !== s.no && (st === 'terisi' || st === 'dipilih' || lewat);
+      if (el.disabled !== dis) el.disabled = dis;
+    });
+  }
+  function renderAgenda(m) {
+    AG.forEach(function (a, i) {
+      var cls = 'ag-' + a.tipe + (m >= a.akhirMin ? ' done' : (m >= a.mulaiMin ? ' now' : ''));
+      var el = $('ag' + i); if (el.className !== cls) el.className = cls;
+    });
+  }
+
+  /* ---------- Timer berjalan ---------- */
+  function tick() {
+    var t = now(), m = nowMin(), d = new Date(t + WIB);
+    setText('tClock', pad(d.getUTCHours()) + '.' + pad(d.getUTCMinutes()) + '.' + pad(d.getUTCSeconds()) + ' WIB');
+    var first = AG[0], last = AG[AG.length - 1];
+    var phase, label, sub = '', cnt, prog = 0, next = '';
+    if (m < first.mulaiMin) {
+      phase = 'Menuju acara';
+      label = m < 0 ? 'Acara pada ' + C.tanggal : 'Acara dimulai pukul ' + hhmm(first.mulaiMin);
+      sub = 'Diawali ' + first.kegiatan;
+      cnt = dur((first.mulaiMin - m) * 60000);
+      next = 'Pertama: ' + first.jam + ' · ' + first.kegiatan;
+    } else if (m >= last.akhirMin) {
+      phase = 'Selesai'; label = 'Acara telah selesai'; sub = 'Terima kasih, Ayah/Bunda.'; cnt = '00:00'; prog = 1;
+    } else {
+      var a = AG.filter(function (x) { return m >= x.mulaiMin && m < x.akhirMin; })[0];
+      if (!a) {
+        var nx = AG.filter(function (x) { return x.mulaiMin > m; })[0];
+        phase = 'Jeda'; label = 'Menunggu: ' + nx.label; cnt = dur((nx.mulaiMin - m) * 60000);
+      } else if (a.tipe === 'konsul') {
+        var s = SL.filter(function (x) { return m >= x.mulaiMin && m < x.akhirMin; })[0];
+        var list = SL.filter(function (x) { return x.sesi === a.sesi; });
+        phase = a.label;
+        label = 'Antrean ' + s.no + ' sedang berlangsung';
+        sub = 'Pukul ' + s.jam + '–' + s.selesai + ' · ke-' + (list.indexOf(s) + 1) + ' dari ' + list.length + ' di ' + a.nama;
+        cnt = dur((s.akhirMin - m) * 60000);
+        prog = (m - s.mulaiMin) / (s.akhirMin - s.mulaiMin);
+        var ns = SL[SL.indexOf(s) + 1];
+        if (ns && ns.sesi === s.sesi) next = 'Berikutnya: Antrean ' + ns.no + ' pukul ' + ns.jam;
+        else { var na = AG[AG.indexOf(a) + 1]; if (na) next = 'Berikutnya: ' + na.kegiatan + ' (' + hhmm(na.mulaiMin) + ')'; }
+      } else {
+        phase = a.label; label = a.kegiatan; sub = 'Pukul ' + a.jam;
+        cnt = dur((a.akhirMin - m) * 60000);
+        prog = (m - a.mulaiMin) / (a.akhirMin - a.mulaiMin);
+        var nb = AG[AG.indexOf(a) + 1];
+        if (nb) next = 'Berikutnya: ' + nb.kegiatan + ' (' + hhmm(nb.mulaiMin) + ')';
+      }
+    }
+    setText('tPhase', phase); setText('tLabel', label); setText('tSub', sub); setText('tNext', next);
+    if (cnt !== lastCount) {
+      var ce = $('tCount'); ce.textContent = cnt; lastCount = cnt;
+      if (cnt.slice(-2) === '00') { ce.classList.remove('flip'); void ce.offsetWidth; ce.classList.add('flip'); }
+    }
+    $('tBar').style.width = (Math.max(0, Math.min(1, prog)) * 100).toFixed(2) + '%';
+    renderAgenda(m);
+    renderSlots();
+    renderLock();
+  }
+
+  function renderLock() {
+    var el = $('lockInfo');
+    if (!selected || done) { el.className = 'lockinfo'; return; }
+    var rem = lockUntil - Date.now();
+    if (rem <= 0) {
+      selected = null;
+      el.className = 'lockinfo on';
+      el.textContent = 'Waktu kunci habis. Klik jamnya lagi bila masih tersedia.';
+      return;
+    }
+    var s = slotByNo(selected);
+    el.className = 'lockinfo on';
+    el.textContent = '🔒 Antrean ' + s.no + ' (' + s.jam + '–' + s.selesai + ') dikunci untuk Ayah/Bunda · sisa ' + dur(rem);
+  }
+
+  /* ---------- Data server ---------- */
+  function fillSiswa(list) {
+    var key = list.join('|'); if (key === lastSiswa) return; lastSiswa = key;
+    var sel = $('siswa'), cur = sel.value;
+    if (!list.length) { sel.innerHTML = '<option value="">Semua siswa sudah terdaftar</option>'; return; }
+    sel.innerHTML = '<option value="">Pilih nama siswa</option>' + list.map(function (n) {
+      return '<option' + (n === cur ? ' selected' : '') + '>' + esc(n) + '</option>';
+    }).join('');
+  }
+  function refresh() {
+    var t0 = Date.now();
+    return api('state', { clientId: clientId }).then(function (s) {
+      offset = s.now - (t0 + Date.now()) / 2;
+      status = s.status || {};
+      fillSiswa(s.siswa || []);
+      if (selected && status[selected] !== 'saya' && !done) selected = null;
+      tick();
+    }).catch(function () {});
+  }
+  function showErr(t) { var e = $('err'); e.textContent = t; e.classList.remove('flip'); void e.offsetWidth; e.classList.add('flip'); }
+  function clearErr() { $('err').textContent = ''; }
+
+  function pick(no) {
+    if (done || busy) return;
+    var s = slotByNo(no);
+    if (!s || nowMin() >= s.akhirMin) return;
+    var st = status[no];
+    if (st === 'terisi' || st === 'dipilih') return;
+    busy = true; clearErr();
+    var el = $('s' + no); el.classList.add('wait');
+    api('lock', { no: no, clientId: clientId }).then(function (r) {
+      busy = false; el.classList.remove('wait');
+      if (!r.ok) { showErr(r.pesan); return refresh(); }
+      selected = no; lockUntil = r.berakhir - offset; status[no] = 'saya';
+      tick();
+    }).catch(function () { busy = false; el.classList.remove('wait'); showErr('Koneksi bermasalah. Coba lagi.'); });
+  }
+
+  function tiket(r) {
+    var info = AG.filter(function (a) { return a.sesi === r.sesi && a.tipe === 'info'; })[0];
+    var nama = sesiNama(r.sesi);
+    $('formView').style.display = 'none';
+    var d = $('doneView'); d.style.display = 'block';
+    d.innerHTML = '<div class="card ticket"><div class="ok">✓ Pendaftaran berhasil</div>' +
+      '<div class="hint" style="margin:10px 0 0">Nomor antrean</div><div class="big">' + r.no + '</div>' +
+      '<div class="jam">' + esc(nama) + ' · Pukul ' + r.jam + ' – ' + r.selesai + '</div>' +
+      '<dl><dt>Siswa</dt><dd>' + esc(r.siswa) + '</dd><dt>' + esc(r.hubungan) + '</dt><dd>' + esc(r.ortu) + '</dd>' +
+      '<dt>Tanggal</dt><dd>' + esc(C.tanggal) + '</dd></dl>' +
+      (info ? '<p class="note">Pemaparan informasi ' + esc(nama) + ' dimulai pukul ' + hhmm(info.mulaiMin) + '. Ayah/Bunda dianjurkan hadir sejak pemaparan.</p>' : '') +
+      '<p class="hint">Mohon simpan tangkapan layar halaman ini dan datang sesuai jam yang dipilih. Terima kasih, Ayah/Bunda.</p>' +
+      '<button class="btn ghost" id="btnLagi" type="button">Daftarkan siswa lain</button></div>';
+    $('btnLagi').onclick = function () {
+      done = false; selected = null; lockUntil = 0;
+      $('ortu').value = '';
+      document.querySelectorAll('.radios label').forEach(function (l) { l.classList.remove('on'); l.querySelector('input').checked = false; });
+      d.style.display = 'none'; $('formView').style.display = 'block'; refresh();
+      window.scrollTo({ top: $('formView').offsetTop - 140, behavior: 'smooth' });
+    };
+    window.scrollTo({ top: d.offsetTop - 140, behavior: 'smooth' });
+  }
+
+  $('btnDaftar').onclick = function () {
+    if (busy) return;
+    clearErr();
+    var siswa = $('siswa').value, ortu = $('ortu').value.trim();
+    var h = document.querySelector('input[name="hub"]:checked');
+    if (!siswa) return showErr('Silakan pilih nama siswa.');
+    if (!selected) return showErr('Silakan pilih jam kedatangan.');
+    if (!ortu) return showErr('Silakan isi nama lengkap Ayah/Bunda/Wali.');
+    if (!h) return showErr('Silakan pilih hubungan dengan siswa.');
+    var btn = this; busy = true; btn.disabled = true; btn.textContent = 'Menyimpan…';
+    api('daftar', { siswa: siswa, ortu: ortu, hubungan: h.value, no: selected, clientId: clientId }).then(function (r) {
+      busy = false; btn.disabled = false; btn.textContent = 'Daftar';
+      if (!r.ok) { showErr(r.pesan); return refresh(); }
+      done = true; tiket(r); refresh();
+    }).catch(function () { busy = false; btn.disabled = false; btn.textContent = 'Daftar'; showErr('Koneksi bermasalah. Coba lagi.'); });
+  };
+
+  document.querySelectorAll('.radios input').forEach(function (r) {
+    r.addEventListener('change', function () {
+      document.querySelectorAll('.radios label').forEach(function (l) { l.classList.toggle('on', l.querySelector('input').checked); });
+    });
+  });
+
+  /* ---------- Mulai ---------- */
+  function start(b) {
+    C = b.c; AG = b.agenda; SL = b.slots;
+    var dp = C.tanggalISO.split('-');
+    BASE = Date.UTC(+dp[0], +dp[1] - 1, +dp[2]) - WIB;
+    document.title = C.judul + ' · SMP Labschool Ciracas';
+    setText('judul', C.judul); setText('tanggal', C.tanggal);
+    setText('pengantar', C.pengantar); setText('kunciMenit', String(C.kunciMenit));
+    buildAgenda(); buildSlots();
+    $('boot').style.display = 'none'; $('app').style.display = 'block';
+    tick(); refresh();
+    setInterval(tick, 1000);
+    setInterval(refresh, 15000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(); });
+  }
+
+  function boot(tries) {
+    api('boot').then(function (b) {
+      if (!b || !b.ok) throw new Error('boot');
+      start(b);
+      api('foto').then(function (f) {
+        if (f && f.foto) { var img = $('foto'); img.onload = function () { img.classList.add('loaded'); }; img.src = f.foto; }
+      }).catch(function () {});
+    }).catch(function () {
+      if (tries < 3) return setTimeout(function () { boot(tries + 1); }, 1500);
+      $('boot').innerHTML = 'Jadwal belum bisa dimuat. Periksa koneksi internet lalu <a href="">muat ulang halaman</a>.';
+    });
+  }
+  boot(0);
+})();
+</script>
+</body>
+</html>
