@@ -473,6 +473,8 @@ function guruApi_(q) {
     case 'lihatFilePembinaan': return lihatFilePembinaan_(String(q.id || ''));
     case 'drafRecap': return drafRecap_();
     case 'putuskanRecap': return putuskanRecap_(u, q.data || {});
+    case 'paketRecap': return paketRecap_();
+    case 'buatDrafRecap': return buatDrafRecap_(u, q.data || {});
   }
   return { ok: false, error: 'Aksi tidak dikenal.' };
 }
@@ -3182,6 +3184,9 @@ function normTeks_(s) { return String(s || '').toLowerCase().replace(/\(l-\d+\)/
 function cocokLkpd_(butir, nama) {
   var b = ' ' + normTeks_(butir) + ' ', n = normTeks_(nama);
   if (n.length > 6 && b.indexOf(' ' + n + ' ') >= 0) return true;
+  // Frasa awal butir (3 kata pertama setelah "No. N") muncul utuh di nama LKPD, mis. "Rencana pengelolaan emosi".
+  var awal = normTeks_(butir).replace(/^no \d+( \d+)* /, '').split(' ').slice(0, 3);
+  if (awal.length === 3 && awal.join(' ').length > 14 && (' ' + n + ' ').indexOf(' ' + awal.join(' ') + ' ') >= 0) return true;
   var tok = n.split(' ').filter(function (w) { return w.length > 2 && STOP_LKPD.indexOf(w) < 0; });
   if (tok.length < 2) return false;
   var kena = tok.filter(function (w) { return b.indexOf(' ' + w + ' ') >= 0; }).length;
@@ -3218,9 +3223,99 @@ function drafRecap_() {
       paket: teks_(g(row, 'Paket pembinaan')), lkpd: lkpdDaftar_(teks_(g(row, 'LKPD'))), durasi: teks_(g(row, 'Durasi')),
       butir: petaButir_(teks_(g(row, 'Paket pembinaan')), lkpdDaftar_(teks_(g(row, 'LKPD')))),
       pemantau: teks_(g(row, 'Pemantau')), tenggatUsul: usul, usulLewat: !!usul && usul < hariIni,
+      tenggat: tglRecap_(g(row, 'Tenggat')),
+      web: teks_(g(row, 'Sumber')) === RECAP_SUMBER_WEB,
+      dipilih: { butir: butirDipilih_(teks_(g(row, 'Tugas dipilih'))), lkpd: teks_(g(row, 'LKPD dipilih')).split(/\n+/).map(function (x) { return x.trim(); }).filter(String) },
       catatan: teks_(g(row, 'Catatan sistem')) });
   });
   return { ok: true, items: out, diputuskan: putus };
+}
+
+/* ---------- Draf baru dari web ----------
+ * Guru BK membuat draf sendiri (kasus yang belum/tidak tercatat di tab kelas RECAP). Draf ditulis ke tab
+ * "Tugas Pembinaan" dengan Sumber "Web BK" lalu ikut alur yang sama: tetap menunggu Setujui/Tolak. */
+var RECAP_SUMBER_WEB = 'Web BK';
+
+function butirDipilih_(teks) {
+  return String(teks || '').split(/\n+/).map(function (b) { return b.trim(); })
+    .filter(function (b) { return /^[•\-*]/.test(b); }).map(function (b) { return b.replace(/^[•\-*]\s*/, '').trim(); }).filter(String);
+}
+
+// Baca tab "Data Paket" RECAP: satu baris per kode|tingkat.
+function dataPaketRecap_() {
+  var sh = SpreadsheetApp.openById(RECAP_ID).getSheetByName('Data Paket');
+  if (!sh) throw new Error('Tab "Data Paket" tidak ada di RECAP COUNSELING.');
+  var v = sh.getDataRange().getValues(), h = v.shift().map(function (x) { return String(x).trim(); });
+  var c = function (k) { return h.indexOf(k); }, out = [];
+  v.forEach(function (r) {
+    var kode = teks_(r[c('Kode')]), tingkat = teks_(r[c('Tingkat')]);
+    if (!kode || RECAP_TINGKAT.indexOf(tingkat) < 0) return;
+    var dp = teks_(r[c('Durasi & Pemantau')]).split(/\s*·\s*/), lkpd = [];
+    for (var i = 1; i <= 10; i++) {
+      var n = c('LKPD ' + i), l = c('Link LKPD ' + i); if (n < 0) break;
+      var nama = teks_(r[n]); if (nama) lkpd.push({ nama: nama, url: /^https:\/\//.test(teks_(r[l])) ? teks_(r[l]) : '' });
+    }
+    out.push({ kode: kode, jenis: teks_(r[c('Jenis')]), bidang: teks_(r[c('Bidang')]), tingkat: tingkat, ciri: teks_(r[c('Ciri')]),
+      paket: teks_(r[c('Paket Pembinaan')]), durasi: dp[0] || '', pemantau: dp.slice(1).join(' · '), lkpd: lkpd });
+  });
+  return out;
+}
+
+function paketRecap_() {
+  var data;
+  try { data = dataPaketRecap_(); } catch (err) { return { ok: false, error: 'Data Paket RECAP belum bisa dibuka: ' + String(err.message || err).slice(0, 120) }; }
+  return { ok: true, items: data.map(function (p) { p.butir = petaButir_(p.paket, p.lkpd); return p; }) };
+}
+
+// Tenggat usulan = tanggal kejadian + durasi paket (rentang memakai batas atas; Sabtu/Minggu digeser ke Senin).
+function tenggatUsul_(tgl, durasi) {
+  var d = String(durasi || '').toLowerCase(), m = d.match(/(\d+)\s*(?:[–\-]\s*(\d+))?\s*(hari|minggu|pekan|bulan)/), t;
+  var p = String(tgl).split('-'); t = new Date(+p[0], +p[1] - 1, +p[2]);
+  if (/hari itu|hari yang sama/.test(d) && !m) { /* hari itu juga */ }
+  else if (m) {
+    var n = +(m[2] || m[1]);
+    if (m[3] === 'bulan') t.setMonth(t.getMonth() + n); else t.setDate(t.getDate() + n * (m[3] === 'hari' ? 1 : 7));
+  } else return '';
+  if (t.getDay() === 6) t.setDate(t.getDate() + 2); else if (t.getDay() === 0) t.setDate(t.getDate() + 1);
+  return Utilities.formatDate(t, TZ, 'yyyy-MM-dd');
+}
+
+function buatDrafRecap_(u, d) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var kelas = normKelas_(d.kelas), nama = rapiNama_(d.nama);
+    if (!dataSiswa_().some(function (s) { return norm_(s.nama) === norm_(nama) && normKelas_(s.kelas) === kelas; }))
+      return { ok: false, error: 'Pilih nama siswa sesuai Data siswa.' };
+    var tgl = String(d.tanggal || ''), hariIni = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(tgl)) return { ok: false, error: 'Isi tanggal kejadian.' };
+    if (tgl > hariIni) return { ok: false, error: 'Tanggal kejadian tidak boleh setelah hari ini.' };
+    var p = dataPaketRecap_().filter(function (x) { return x.kode === String(d.kode || '') && x.tingkat === String(d.tingkat || ''); })[0];
+    if (!p) return { ok: false, error: 'Pilih pelanggaran dan tingkat yang ada di Data Paket.' };
+    var peta = petaButir_(p.paket, p.lkpd), teksButir = peta.map(function (b) { return b.teks; });
+    var butir = (Array.isArray(d.butir) ? d.butir : []).map(String).filter(function (b, i, a) { return teksButir.indexOf(b) >= 0 && a.indexOf(b) === i; });
+    var lkpd = (Array.isArray(d.lkpd) ? d.lkpd : []).map(String).filter(function (n) { return p.lkpd.some(function (l) { return l.nama === n; }); });
+    var guru = {}; peta.forEach(function (b) { guru[b.teks] = b.guru; });
+    var siswaB = butir.filter(function (b) { return !guru[b]; }), guruB = butir.filter(function (b) { return guru[b]; });
+    var tugasDipilih = [siswaB.map(function (b) { return '\u2022 ' + b; }).join('\n'),
+      guruB.length ? 'Tindakan guru/wali kelas:\n' + guruB.map(function (b) { return '\u2022 ' + b; }).join('\n') : ''].filter(String).join('\n');
+    var usul = tenggatUsul_(tgl, p.durasi), kini = new Date();
+    var tg = function (iso) { return iso ? Utilities.parseDate(iso, TZ, 'yyyy-MM-dd') : ''; };
+    var catatan = clean_(String(d.catatan || '').trim().slice(0, 300));
+    var id = 'Web|' + Utilities.formatDate(kini, TZ, 'yyyyMMddHHmmss') + '|' + p.kode;
+    var nilai = { 'ID': id, 'Sumber': RECAP_SUMBER_WEB, 'No': '', 'Nama siswa': nama, 'Kelas': kelas, 'Tanggal kejadian': tg(tgl),
+      'Kode': p.kode, 'Jenis pelanggaran': p.jenis, 'Baris': 'Utama', 'Kejadian ke-': '', 'Tingkat usulan': p.tingkat, 'Tingkat': p.tingkat,
+      'Paket pembinaan': p.paket, 'LKPD': p.lkpd.map(function (l) { return l.nama + (l.url ? ' \u2014 ' + l.url : ''); }).join('\n'),
+      'Durasi': p.durasi, 'Pemantau': p.pemantau, 'Tenggat usulan': tg(usul), 'Tenggat': tg(usul), 'Status': 'Draf',
+      'Catatan sistem': 'Dibuat di web BK oleh ' + u.nama + (catatan ? '. Catatan: ' + catatan : '') + (usul ? '' : '. Durasi paket tanpa tenggat usulan; isi sendiri.'),
+      'Pertama muncul': kini, 'Tugas dipilih': tugasDipilih, 'LKPD dipilih': lkpd.join('\n') };
+    var t = tabelRecap_();
+    t.sh.appendRow(t.h.map(function (k) { return nilai.hasOwnProperty(k) ? nilai[k] : ''; }));
+    try { t.sh.setRowHeightsForced(t.sh.getLastRow(), 1, 42); } catch (err) {}
+    return { ok: true, id: id };
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 function putuskanRecap_(u, d) {
